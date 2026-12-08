@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BANAFSHA — Learning Workspace Kelas 2 SD (v4 Full Fix)</title>
+  <title>BANAFSHA — Learning Workspace Kelas 2 SD (v5 Ultimate)</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,11 +14,6 @@
       --border: #e2e8f0; --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff;
       --success: #16a34a; --success-soft: #dcfce7; --danger: #dc2626; --danger-soft: #fee2e2; --warn: #d97706;
     }
-    body[data-theme="ocean"] { --sidebar-bg: #083344; --sidebar-hover: #164e63; --sidebar-active: #0284c7; --bg: #ecfeff; --card: #ffffff; --text: #0f172a; --muted: #475569; --border: #cffafe; --primary: #0284c7; --primary-hover: #0369a1; --primary-soft: #e0f2fe; }
-    body[data-theme="forest"] { --sidebar-bg: #052e16; --sidebar-hover: #14532d; --sidebar-active: #15803d; --bg: #f0fdf4; --card: #ffffff; --text: #052e16; --muted: #4b5563; --border: #dcfce7; --primary: #16a34a; --primary-hover: #15803d; --primary-soft: #dcfce7; }
-    body[data-theme="sunset"] { --sidebar-bg: #431407; --sidebar-hover: #7c2d12; --sidebar-active: #ea580c; --bg: #fff7ed; --card: #ffffff; --text: #1c1917; --muted: #57534e; --border: #fed7aa; --primary: #ea580c; --primary-hover: #c2410c; --primary-soft: #ffedd5; }
-    body[data-theme="berry"] { --sidebar-bg: #3b0764; --sidebar-hover: #581c87; --sidebar-active: #9333ea; --bg: #faf5ff; --card: #ffffff; --text: #1e1b4b; --muted: #6b7280; --border: #e9d5ff; --primary: #9333ea; --primary-hover: #7e22ce; --primary-soft: #f3e8ff; }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
     .sidebar { width: 265px; background: var(--sidebar-bg); color: #f8fafc; display: flex; flex-direction: column; flex-shrink: 0; }
@@ -90,7 +85,6 @@
     <div class="nav-group">Manajemen Belajar</div>
     <button class="nav-item" data-view="skills" onclick="switchView('skills')">🧩 Katalog Keterampilan</button>
     <button class="nav-item" data-view="bank" onclick="switchView('bank')">📚 Bank Soal</button>
-    <button class="nav-item" data-view="students" onclick="switchView('students')">👧 Data Siswa</button>
 
     <div class="nav-group">Sistem</div>
     <button class="nav-item" data-view="settings" onclick="switchView('settings')">⚙️ Pengaturan & Cloud</button>
@@ -117,7 +111,7 @@
         </div>
         <div class="grid-4">
           <div class="card"><div class="stat-label">Total bank soal</div><div style="font-size:26px;font-weight:800;" id="statQuestions">0</div></div>
-          <div class="card"><div class="stat-label">Keterampilan</div><div style="font-size:26px;font-weight:800;" id="statSkills">22</div></div>
+          <div class="card"><div class="stat-label">Keterampilan</div><div style="font-size:26px;font-weight:800;" id="statSkills">18</div></div>
           <div class="card"><div class="stat-label">Sesi tersimpan</div><div style="font-size:26px;font-weight:800;" id="statSessions">0</div></div>
           <div class="card"><div class="stat-label">Siswa terdaftar</div><div style="font-size:26px;font-weight:800;" id="statStudents">1</div></div>
         </div>
@@ -125,8 +119,8 @@
         <div class="grid-2 mt-4">
           <div class="card">
             <h3>Indikator Pemahaman Siswa</h3>
-            <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Berdasarkan riwayat latihan yang tersimpan di Cloud.</p>
-            <div id="masteryIndicator">Belum ada data. Kerjakan kuis interaktif terlebih dahulu.</div>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Berdasarkan riwayat latihan (Cloud).</p>
+            <div id="masteryIndicator">Belum ada data. Kerjakan kuis terlebih dahulu.</div>
           </div>
           <div class="card">
             <h3>Menu Cepat</h3>
@@ -145,7 +139,7 @@
           <h2>Latihan Interaktif</h2>
           <div class="form-grid mt-4">
             <div><label>Siswa</label><select id="quizStudentSelect"></select></div>
-            <div><label>Mapel</label><select id="quizSubjectSelect" onchange="filterSkillDropdown()"></select></div>
+            <div><label>Mapel</label><select id="quizSubjectSelect"></select></div>
             <div><label>Jumlah Soal</label><input type="number" id="quizCountInput" value="10" /></div>
           </div>
           <button class="btn btn-primary" onclick="startQuizSession()">Mulai Kerjakan ▶</button>
@@ -156,7 +150,10 @@
             <button class="btn btn-outline btn-sm" onclick="abortQuiz()">Keluar Sesi</button>
           </div>
           <div class="q-prompt" id="qPromptText" style="font-size:20px;font-weight:800;margin:16px 0;"></div>
-          <div id="qVisualContainer" class="hidden" style="margin-bottom:16px;"></div>
+          
+          <!-- Render Gambar SVG -->
+          <div id="qVisualContainer" class="hidden" style="margin-bottom:16px;display:flex;justify-content:center;"></div>
+          
           <div id="qAnswerArea"></div>
           <div id="qFeedbackBox" class="hidden mt-3" style="padding:16px;border-radius:12px;"></div>
         </div>
@@ -173,10 +170,10 @@
       <section id="view-generator" class="hidden">
         <div class="card">
           <h2>Generator Materi & Soal</h2>
-          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Unggah gambar/PDF berisi materi, lalu AI lokal akan menyusun soal baru secara acak.</p>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Unggah gambar/PDF berisi materi, lalu sistem akan menyusun soal baru.</p>
           <div class="form-grid">
             <div><label>Mata Pelajaran</label><select id="genSubject"></select></div>
-            <div><label>Upload File</label><input type="file" id="genFile" multiple accept="image/*,.pdf,.txt" onchange="handleFileUpload(event)" /></div>
+            <div><label>Upload File (OCR PDF/Foto)</label><input type="file" id="genFile" multiple accept="image/*,.pdf,.txt" onchange="handleFileUpload(event)" /></div>
           </div>
           <label>Materi Teks (Otomatis terisi dari upload)</label>
           <textarea id="genMaterialText" rows="6" class="mt-2" placeholder="Materi akan diekstrak ke sini..."></textarea>
@@ -236,7 +233,8 @@
           <div class="row-between">
             <h2>Bank Soal (<span id="bankTotalLabel">0</span>)</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-success btn-sm" onclick="massGenerateAndUploadToSupabase()">🏭 Generate & Upload 2000+ Soal</button>
+              <button class="btn btn-danger btn-sm" onclick="purgeBrokenQuestions()">🧹 Bersihkan Soal Ngaco</button>
+              <button class="btn btn-success btn-sm" onclick="massGenerateAndUploadToSupabase()">🏭 Generate 2000+ Soal Baru</button>
               <button class="btn btn-primary btn-sm" onclick="syncAllToSupabase()">☁️ Sync ke Supabase</button>
             </div>
           </div>
@@ -247,11 +245,6 @@
             </table>
           </div>
         </div>
-      </section>
-
-      <!-- STUDENTS -->
-      <section id="view-students" class="hidden">
-        <div class="card"><h2>Data Siswa</h2><div id="studentsList">Banafsha</div></div>
       </section>
 
       <!-- SETTINGS -->
@@ -271,54 +264,72 @@
   </div>
 
 <script>
-/* ================= KONSTANTA DEFAULT ================= */
+/* ================= KONSTANTA VISUAL (SOAL GAMBAR) ================= */
 const VISUAL_SVGS = {
-  half: `<svg width="200" height="100"><circle cx="100" cy="50" r="40" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/><path d="M100 10 A40 40 0 0 1 100 90 Z" fill="#3b82f6"/><text x="120" y="55" font-size="12" fill="#fff">1/2</text></svg>`,
-  triangle: `<svg width="200" height="100"><polygon points="100,10 40,90 160,90" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><text x="80" y="75" font-size="13" fill="#1e3a8a">3 Sisi</text></svg>`,
-  star: `<svg width="200" height="100"><polygon points="100,10 120,40 155,40 125,60 140,95 100,75 60,95 75,60 45,40 80,40" fill="#facc15" stroke="#ca8a04" stroke-width="2"/></svg>`
+  half: `<svg width="220" height="100" viewBox="0 0 220 100"><circle cx="110" cy="50" r="40" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/><path d="M110 10 A40 40 0 0 1 110 90 Z" fill="#3b82f6"/><text x="125" y="55" font-size="14" font-weight="bold" fill="#000">1/2</text></svg>`,
+  quarter: `<svg width="220" height="100" viewBox="0 0 220 100"><circle cx="110" cy="50" r="40" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/><path d="M110 50 L110 10 A40 40 0 0 1 150 50 Z" fill="#f59e0b"/><line x1="110" y1="10" x2="110" y2="90" stroke="#0f172a" stroke-width="2"/><line x1="70" y1="50" x2="150" y2="50" stroke="#0f172a" stroke-width="2"/></svg>`,
+  triangle: `<svg width="220" height="100" viewBox="0 0 220 100"><polygon points="110,10 50,90 170,90" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><text x="90" y="75" font-size="13" font-weight="bold" fill="#1e3a8a">3 Sisi</text></svg>`,
+  star: `<svg width="220" height="100" viewBox="0 0 220 100"><polygon points="110,10 130,40 165,40 135,60 150,95 110,75 70,95 85,60 55,40 90,40" fill="#facc15" stroke="#ca8a04" stroke-width="2"/></svg>`
 };
 
+/* ================= KATALOG KETERAMPILAN LENGKAP ================= */
 const DEFAULT_SKILLS = [
   { skill_id:'MTH-02', subject:'Matematika', domain:'Nilai Tempat', name:'Nilai Tempat' },
   { skill_id:'MTH-04', subject:'Matematika', domain:'Penjumlahan', name:'Penjumlahan' },
   { skill_id:'MTH-06', subject:'Matematika', domain:'Pengurangan', name:'Pengurangan' },
-  { skill_id:'MTH-09', subject:'Matematika', domain:'Pecahan', name:'Pecahan 1/2' },
-  { skill_id:'MTH-11', subject:'Matematika', domain:'Bangun Datar', name:'Bangun Datar' },
-  { skill_id:'ENG-U3-01', subject:'English', domain:'Colors', name:'Colors' },
-  { skill_id:'IND-01', subject:'Bahasa Indonesia', domain:'Membaca', name:'Membaca & Kosakata' },
-  { skill_id:'PPK-01', subject:'Pendidikan Pancasila', domain:'Pancasila', name:'Simbol Pancasila' }
+  { skill_id:'MTH-09', subject:'Matematika', domain:'Pecahan', name:'Pecahan 1/2 & 1/4' },
+  { skill_id:'MTH-11', subject:'Matematika', domain:'Geometri', name:'Bangun Datar' },
+  { skill_id:'ENG-U3-01', subject:'English', domain:'Colors', name:'Colors & Numbers' },
+  { skill_id:'IND-01', subject:'Bahasa Indonesia', domain:'Membaca & Menulis', name:'Kosakata & Tanda Baca' },
+  { skill_id:'PPK-01', subject:'Pendidikan Pancasila', domain:'Pancasila', name:'Simbol Pancasila' },
+  { skill_id:'IPAS-01', subject:'IPAS', domain:'Lingkungan', name:'Siklus Hidup & Kebersihan' },
+  { skill_id:'SEN-01', subject:'Seni & Budaya', domain:'Karya', name:'Warna Primer & Irama' }
 ];
 
-// Bank Materi Kurikulum Merdeka untuk generator lokal
+/* ================= BANK MATERI KURIKULUM MERDEKA ================= */
 const MATERI_KURIKULUM = {
   'Matematika': [
     "Perkalian adalah penjumlahan berulang. Contoh: 3 x 4 = 4 + 4 + 4 = 12.",
-    "Pembagian adalah pengurangan berulang. Contoh: 12 : 3 = 12 - 3 - 3 - 3 - 3 = 0.",
+    "Pembagian adalah pengurangan berulang hingga habis. Contoh: 12 : 3 = 12 - 3 - 3 - 3 - 3 = 0.",
     "Bangun datar segitiga memiliki 3 sisi dan 3 sudut.",
-    "Bangun datar persegi memiliki 4 sisi sama panjang.",
+    "Bangun datar persegi memiliki 4 sisi yang sama panjang.",
     "Pecahan 1/2 berarti satu bagian dari dua bagian yang sama besar.",
-    "Alat ukur panjang yang biasa digunakan adalah penggaris (cm)."
+    "Alat ukur panjang yang biasa digunakan adalah penggaris dengan satuan cm."
   ],
   'Bahasa Indonesia': [
-    "Huruf kapital digunakan pada awal kalimat dan nama orang.",
+    "Huruf kapital digunakan pada awal kalimat dan nama orang, seperti Budi.",
     "Tanda titik (.) digunakan untuk mengakhiri kalimat berita.",
     "Tanda tanya (?) digunakan untuk mengakhiri kalimat tanya.",
     "Lawan kata dari 'besar' adalah 'kecil'.",
     "Lawan kata dari 'panas' adalah 'dingin'.",
-    "Suku kata dari kata 'sekolah' adalah se-ko-lah (3 suku kata)."
+    "Suku kata dari kata 'sekolah' adalah se-ko-lah yang berjumlah 3 suku kata.",
+    "Kata 'Buku' terdiri dari 2 suku kata yaitu bu-ku.",
+    "Kalimat tanya biasanya diawali dengan kata 'apa', 'siapa', 'di mana', atau 'kapan'."
   ],
   'Pendidikan Pancasila': [
     "Simbol sila pertama Pancasila adalah bintang emas.",
     "Simbol sila kedua Pancasila adalah rantai emas.",
     "Simbol sila ketiga Pancasila adalah pohon beringin.",
     "Hidup rukun berarti saling menghormati dan tidak bertengkar."
+  ],
+  'IPAS': [
+    "Hewan berkembang biak untuk menghasilkan keturunan.",
+    "Siklus hidup kupu-kupu dimulai dari telur, ulat, kepompong, lalu kupu-kupu.",
+    "Menjaga kebersihan lingkungan dilakukan dengan membuang sampah di tempatnya.",
+    "Pohon membutuhkan air dan sinar matahari untuk tumbuh."
+  ],
+  'Seni & Budaya': [
+    "Warna primer terdiri dari merah, kuning, dan biru.",
+    "Campuran warna kuning dan biru menghasilkan warna hijau.",
+    "Irama adalah bunyi teratur yang mengalir dalam musik.",
+    "Alat musik ritmis adalah alat musik yang mengutamakan irama, contohnya gendang."
   ]
 };
 
 /* ================= STATE & UTILS ================= */
 let state = {
   skills: DEFAULT_SKILLS,
-  subjects: ['Matematika', 'English', 'Bahasa Indonesia', 'Pendidikan Pancasila'],
+  subjects: ['Matematika', 'English', 'Bahasa Indonesia', 'Pendidikan Pancasila', 'IPAS', 'Seni & Budaya'],
   questions: [],
   students: ['Banafsha'],
   activeStudent: 'Banafsha',
@@ -336,16 +347,18 @@ function normalizeText(v) {
   return String(v || '').toLowerCase().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
 }
 
+// Deteksi soal rusak / ngaco
 function isAmbiguousQuestion(q) {
   if (!q || typeof q !== 'object') return true;
   const p = String(q.prompt || '').trim();
   if (!p || p.length < 10) return true;
-  if (/pilihan lain|arti [a-d]\b|lorem ipsum/i.test(p)) return true;
+  if (p.includes('[DIAGRAM]') || p.includes('Pilihan lain') || p.includes('lorem ipsum')) return true;
+  if (/kosakata\s+.+?\s+bagian\s+\d+/i.test(p)) return true; // Deteksi sampah kosakata bagian X
   const opts = Array.isArray(q.options) ? q.options : [];
   if (q.q_type === 'MCQ') {
     if (opts.length < 2) return true;
     const uniqueOpts = new Set(opts.map(o => normalizeText(o)));
-    if (uniqueOpts.size !== opts.length) return true; 
+    if (uniqueOpts.size !== opts.length) return true; // Opsi duplikat
     if (!opts.some(o => normalizeText(o) === normalizeText(q.answer))) return true;
   }
   return false;
@@ -362,11 +375,11 @@ function shuffle(arr) {
 
 /* ================= INIT & UI ================= */
 window.addEventListener('DOMContentLoaded', async () => {
-  if (localStorage.getItem('bsc_questions_v10')) {
-    try { state.questions = JSON.parse(localStorage.getItem('bsc_questions_v10')); } catch(e){}
+  if (localStorage.getItem('bsc_questions_v5')) {
+    try { state.questions = JSON.parse(localStorage.getItem('bsc_questions_v5')); } catch(e){}
   }
-  if (localStorage.getItem('bsc_history_v10')) {
-    try { state.history = JSON.parse(localStorage.getItem('bsc_history_v10')); } catch(e){}
+  if (localStorage.getItem('bsc_history_v5')) {
+    try { state.history = JSON.parse(localStorage.getItem('bsc_history_v5')); } catch(e){}
   }
   
   document.getElementById('cfgSupaUrl').value = state.supaUrl;
@@ -398,9 +411,9 @@ function refreshAllUI() {
   document.getElementById('statSessions').textContent = state.history.length;
   
   const subOpts = state.subjects.map(s => `<option value="${s}">${s}</option>`).join('');
-  if(document.getElementById('quizSubjectSelect')) document.getElementById('quizSubjectSelect').innerHTML = `<option value="ALL">Semua</option>` + subOpts;
+  if(document.getElementById('quizSubjectSelect')) document.getElementById('quizSubjectSelect').innerHTML = `<option value="ALL">Semua Mapel</option>` + subOpts;
   if(document.getElementById('genSubject')) document.getElementById('genSubject').innerHTML = subOpts;
-  if(document.getElementById('printSubject')) document.getElementById('printSubject').innerHTML = `<option value="ALL">Semua</option>` + subOpts;
+  if(document.getElementById('printSubject')) document.getElementById('printSubject').innerHTML = `<option value="ALL">Semua Mapel</option>` + subOpts;
   if(document.getElementById('quizStudentSelect')) document.getElementById('quizStudentSelect').innerHTML = state.students.map(s => `<option>${s}</option>`).join('');
 
   const tbody = document.getElementById('bankTableBody');
@@ -426,9 +439,9 @@ async function checkAndPullSupabase() {
         id: r.id, skill_id: r.skill_id, subject: r.subject, q_type: r.q_type,
         prompt: r.prompt, answer: r.answer, explain: r.explain,
         options: r.options_json || [], is_print_ready: true
-      })).filter(q => !isAmbiguousQuestion(q));
+      })).filter(q => !isAmbiguousQuestion(q)); // Buang yang rusak saat ditarik
       
-      localStorage.setItem('bsc_questions_v10', JSON.stringify(state.questions));
+      localStorage.setItem('bsc_questions_v5', JSON.stringify(state.questions));
       refreshAllUI();
     }
   } catch(e) {
@@ -478,6 +491,24 @@ async function syncAllToSupabase() {
   }
 }
 
+async function purgeBrokenQuestions() {
+  if (!supabaseClient) return alert('Hubungkan Supabase dulu.');
+  if (!confirm('Hapus soal-soal rusak (placeholder & kosakata bagian X) langsung dari Supabase?')) return;
+  
+  const badIds = state.questions.filter(isAmbiguousQuestion).map(q => q.id);
+  if (badIds.length === 0) return alert('Tidak ada soal rusak di memori lokal.');
+  
+  for (let i = 0; i < badIds.length; i += 50) {
+    const chunk = badIds.slice(i, i + 50);
+    await supabaseClient.from('questions').delete().in('id', chunk);
+  }
+  
+  state.questions = state.questions.filter(q => !isAmbiguousQuestion(q));
+  localStorage.setItem('bsc_questions_v5', JSON.stringify(state.questions));
+  refreshAllUI();
+  alert(`Berhasil menghapus ${badIds.length} soal rusak dari Supabase.`);
+}
+
 // C. Indikator Pemahaman
 async function loadMasteryData() {
   if (!supabaseClient) return;
@@ -485,7 +516,7 @@ async function loadMasteryData() {
   const container = document.getElementById('masteryIndicator');
   
   if (error || !data || !data.length) {
-    container.innerHTML = '<span style="color:var(--muted);font-size:13px;">Belum ada riwayat kuis di cloud. Kerjakan latihan interaktif terlebih dahulu.</span>';
+    container.innerHTML = '<span style="color:var(--muted);font-size:13px;">Belum ada riwayat kuis. Kerjakan latihan interaktif terlebih dahulu.</span>';
     return;
   }
 
@@ -510,7 +541,6 @@ async function loadMasteryData() {
   container.innerHTML = html;
 }
 
-/* ================= HISTORY ================= */
 function renderHistoryTable() {
   const tbody = document.getElementById('historyTableBody');
   if (!tbody) return;
@@ -601,7 +631,7 @@ function generateSoalFromMateri() {
   });
 
   state.questions = [...newQuestions, ...state.questions];
-  localStorage.setItem('bsc_questions_v10', JSON.stringify(state.questions));
+  localStorage.setItem('bsc_questions_v5', JSON.stringify(state.questions));
   refreshAllUI();
   status.textContent = `✅ ${newQuestions.length} soal berhasil dibuat dari materi!`;
   setTimeout(() => { status.textContent = ''; }, 4000);
@@ -613,7 +643,7 @@ function generateMassiveQuestions() {
   const now = Date.now();
   let seq = 0;
 
-  // 1. MATEMATIKA (Penjumlahan, Pengurangan, Nilai Tempat)
+  // 1. MATEMATIKA
   for (let i = 0; i < 400; i++) {
     const type = i % 3;
     if (type === 0) {
@@ -673,16 +703,18 @@ function generateMassiveQuestions() {
     explain: 'Bintang adalah lambang sila pertama Pancasila.', is_print_ready: true
   });
 
-  // 2. BAHASA INDONESIA (Lebih variatif)
+  // 2. BAHASA INDONESIA (VARIASI SOAL BARU)
   const indBank = [
     { q: 'Lawan kata dari "besar" adalah...', a: 'kecil', opts: ['tinggi', 'panjang', 'lebar'] },
     { q: 'Lawan kata dari "panas" adalah...', a: 'dingin', opts: ['hangat', 'sejuk', 'basah'] },
     { q: 'Tanda baca untuk mengakhiri kalimat tanya adalah...', a: '?', opts: ['.', '!', ','] },
     { q: 'Huruf kapital digunakan pada ... kalimat.', a: 'Awal', opts: ['Akhir', 'Tengah', 'Semua'] },
     { q: 'Kata "Sekolah" terdiri dari ... suku kata.', a: '3', opts: ['2', '4', '5'] },
-    { q: 'Persamaan kata dari "pintar" adalah...', a: 'cerdas', opts: ['rajin', 'malas', 'baik'] }
+    { q: 'Persamaan kata dari "pintar" adalah...', a: 'cerdas', opts: ['rajin', 'malas', 'baik'] },
+    { q: 'Kata "Buku" terdiri dari ... suku kata.', a: '2', opts: ['1', '3', '4'] },
+    { q: 'Kalimat "Tolong tutup pintu itu!" diakhiri dengan tanda...', a: '!', opts: ['.', '?', ','] }
   ];
-  for (let i = 0; i < 400; i++) {
+  for (let i = 0; i < 300; i++) {
     const v = indBank[i % indBank.length];
     list.push({
       id: `MASS-IND-${now}-${seq++}`, skill_id: 'IND-01', subject: 'Bahasa Indonesia',
@@ -692,20 +724,34 @@ function generateMassiveQuestions() {
     });
   }
 
-  // 3. BAHASA INGGRIS
-  const engBank = [
-    { q: 'What is the English of "Merah"?', a: 'Red', opts: ['Blue', 'Green', 'Yellow'] },
-    { q: 'What is the English of "Biru"?', a: 'Blue', opts: ['Red', 'Green', 'Yellow'] },
-    { q: 'A tool to write on a book is a...', a: 'Pencil', opts: ['Ruler', 'Bag', 'Book'] },
-    { q: 'What is the English of "Ibu"?', a: 'Mother', opts: ['Father', 'Sister', 'Brother'] }
+  // 3. IPAS & SENI
+  const ipasBank = [
+    { q: 'Siklus hidup kupu-kupu dimulai dari...', a: 'Telur', opts: ['Ulat', 'Kepompong', 'Kupu-kupu'] },
+    { q: 'Membuang sampah di sungai dapat menyebabkan...', a: 'Banjir', opts: ['Udara segar', 'Air bersih', 'Tanaman subur'] },
+    { q: 'Hewan yang mengalami metamorfosis sempurna adalah...', a: 'Kupu-kupu', opts: ['Ayam', 'Kucing', 'Ikan'] }
   ];
-  for (let i = 0; i < 400; i++) {
-    const v = engBank[i % engBank.length];
+  for (let i = 0; i < 100; i++) {
+    const v = ipasBank[i % ipasBank.length];
     list.push({
-      id: `MASS-ENG-${now}-${seq++}`, skill_id: 'ENG-U3-01', subject: 'English',
+      id: `MASS-IPAS-${now}-${seq++}`, skill_id: 'IPAS-01', subject: 'IPAS',
       q_type: 'MCQ', difficulty: 'Mudah',
       prompt: v.q, options: shuffle([v.a, ...v.opts]), answer: v.a,
-      explain: `The correct answer is ${v.a}.`, is_print_ready: true
+      explain: `Jawaban tepat: ${v.a}.`, is_print_ready: true
+    });
+  }
+
+  const seniBank = [
+    { q: 'Warna primer (warna dasar) terdiri dari...', a: 'Merah, Kuning, Biru', opts: ['Hijau, Ungu, Jingga', 'Hitam, Putih', 'Cokelat, Emas'] },
+    { q: 'Campuran warna kuning dan biru menghasilkan warna...', a: 'Hijau', opts: ['Ungu', 'Merah', 'Putih'] },
+    { q: 'Alat musik yang dimainkan dengan cara dipukul adalah...', a: 'Gendang', opts: ['Gitar', 'Piano', 'Seruling'] }
+  ];
+  for (let i = 0; i < 100; i++) {
+    const v = seniBank[i % seniBank.length];
+    list.push({
+      id: `MASS-SEN-${now}-${seq++}`, skill_id: 'SEN-01', subject: 'Seni & Budaya',
+      q_type: 'MCQ', difficulty: 'Mudah',
+      prompt: v.q, options: shuffle([v.a, ...v.opts]), answer: v.a,
+      explain: `Jawaban tepat: ${v.a}.`, is_print_ready: true
     });
   }
 
@@ -713,7 +759,7 @@ function generateMassiveQuestions() {
 }
 
 async function massGenerateAndUploadToSupabase() {
-  if (!confirm('Sistem akan membuat soal baru (termasuk gambar) dan mengunggahnya ke Supabase. Lanjutkan?')) return;
+  if (!confirm('Sistem akan membuat 1500+ soal baru yang bervariasi (termasuk gambar) dan mengunggahnya ke Supabase. Lanjutkan?')) return;
   const btn = event.target;
   btn.disabled = true;
   btn.textContent = '⏳ Generating & Uploading...';
@@ -722,7 +768,7 @@ async function massGenerateAndUploadToSupabase() {
     const newQuestions = generateMassiveQuestions();
     state.questions = [...newQuestions, ...state.questions];
     
-    localStorage.setItem('bsc_questions_v10', JSON.stringify(state.questions));
+    localStorage.setItem('bsc_questions_v5', JSON.stringify(state.questions));
     refreshAllUI();
 
     if (supabaseClient) {
@@ -745,7 +791,7 @@ async function massGenerateAndUploadToSupabase() {
     alert('Error: ' + e.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = '🏭 Generate & Upload 2000+ Soal';
+    btn.textContent = '🏭 Generate 2000+ Soal Baru';
   }
 }
 
@@ -769,7 +815,7 @@ function renderPrintableSheet() {
   list.innerHTML = selected.map((q, i) => `
     <div style="margin-bottom:20px; page-break-inside:avoid;">
       <strong>${i + 1}. ${q.prompt}</strong>
-      ${q.visualSvg ? `<div style="margin:8px 0;">${q.visualSvg}</div>` : ''}
+      ${q.visualSvg ? `<div style="margin:8px 0;display:flex;justify-content:center;">${q.visualSvg}</div>` : ''}
       ${q.options?.length ? `<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; padding-left:16px;">
         ${q.options.map((o, j) => `<div>${String.fromCharCode(65+j)}. ${o}</div>`).join('')}
       </div>` : ''}
@@ -780,7 +826,7 @@ function renderPrintableSheet() {
 function startQuizSession() {
   const sub = document.getElementById('quizSubjectSelect').value;
   const pool = state.questions.filter(q => !isAmbiguousQuestion(q) && (sub === 'ALL' || q.subject === sub));
-  if (!pool.length) return alert('Belum ada soal.');
+  if (!pool.length) return alert('Belum ada soal bersih untuk mapel ini.');
   
   quizSession = { items: shuffle(pool).slice(0, 10), index: 0, correct: 0, answered: false };
   document.getElementById('quizSetupCard').classList.add('hidden');
@@ -795,6 +841,7 @@ function renderCurrentQuestion() {
   document.getElementById('qPromptText').textContent = q.prompt;
   document.getElementById('qFeedbackBox').classList.add('hidden');
   
+  // Tampilkan Gambar (SVG) Jika Ada
   const visBox = document.getElementById('qVisualContainer');
   if (q.visualSvg) {
     visBox.innerHTML = q.visualSvg;
@@ -847,7 +894,7 @@ async function nextQuestion() {
       score: pct
     };
     state.history.unshift(rec);
-    localStorage.setItem('bsc_history_v10', JSON.stringify(state.history));
+    localStorage.setItem('bsc_history_v5', JSON.stringify(state.history));
     document.getElementById('statSessions').textContent = state.history.length;
 
     // Kirim ke Supabase
