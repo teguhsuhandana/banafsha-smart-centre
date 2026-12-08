@@ -1430,6 +1430,48 @@ function addStudent() {
   refreshAllUI();
 }
 </script>
-<script type="module" src="./js/banafshaPatch.js"></script>
+<script type="module">
+  import { buildQuestionsFromMaterial, getPrintableQuestions } from "./js/questionEngine.js";
+
+  function sanitizePrintContainer(containerSelector) {
+    const container = document.querySelector(containerSelector);
+    if (!container) return;
+
+    const blocks = container.querySelectorAll(".question-item, .soal-item, .print-question, tr, li, .card, .box, div");
+    blocks.forEach((el) => {
+      if (el === container || el.contains(container)) return;
+      const text = (el.innerText || "").trim();
+      if (!text) return;
+
+      const isAudioBlock = /dengarkan pelafalan suara|putar suara|audio/i.test(text);
+      const hasPlaceholder = /pilihan lain [a-c]|arti [a-c]/i.test(text);
+      const looksLikeQuestionBlock = /^\s*\d+[\.\)]\s*/.test(text) || /\[BAB/i.test(text);
+
+      if (looksLikeQuestionBlock && (isAudioBlock || hasPlaceholder)) {
+        el.remove();
+      }
+    });
+  }
+
+  window.BanafshaEngine = {
+    buildQuestionsFromMaterial,
+    getPrintableQuestions,
+    sanitizePrintContainer,
+    safeGenerateFromMaterial(params) {
+      try {
+        return {
+          ok: true,
+          questions: buildQuestionsFromMaterial(params),
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          error: error.message || "Gagal membuat soal dari materi.",
+          questions: [],
+        };
+      }
+    },
+  };
+</script>
 </body>
 </html>
