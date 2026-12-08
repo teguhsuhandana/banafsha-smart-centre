@@ -22,7 +22,6 @@
       --danger: #dc2626;
       --danger-soft: #fee2e2;
       --warn: #d97706;
-      --warn-soft: #fef3c7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -32,7 +31,6 @@
       display: flex;
       min-height: 100vh;
     }
-    /* SIDEBAR */
     .sidebar {
       width: 260px;
       background: var(--sidebar-bg);
@@ -40,7 +38,6 @@
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      transition: transform 0.25s ease;
     }
     .brand {
       padding: 20px;
@@ -59,35 +56,18 @@
     .brand-sub { font-size: 11px; color: #94a3b8; }
     .nav-group { padding: 14px 12px 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #64748b; text-transform: uppercase; }
     .nav-item {
-      margin: 2px 10px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      color: #cbd5e1;
-      font-size: 13.5px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border: none;
-      background: transparent;
-      width: calc(100% - 20px);
-      text-align: left;
+      margin: 2px 10px; padding: 10px 14px; border-radius: 10px;
+      color: #cbd5e1; font-size: 13.5px; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; border: none;
+      background: transparent; width: calc(100% - 20px); text-align: left;
     }
     .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
     .nav-item.active { background: var(--sidebar-active); color: #fff; font-weight: 700; }
-
-    /* MAIN */
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky; top: 0; z-index: 20;
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 20;
     }
     .topbar-left { display: flex; align-items: center; gap: 12px; }
     .menu-toggle {
@@ -103,16 +83,12 @@
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
     .dot.online { background: #22c55e; }
     .content { padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
-
-    /* HEADER BANNER */
     .hero-bar {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 16px; margin-bottom: 22px;
     }
     .hero-bar h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
     .hero-bar p { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
-
-    /* BUTTONS */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
@@ -125,8 +101,6 @@
     .btn-success { background: var(--success); color: #fff; }
     .btn-warn { background: var(--warn); color: #fff; }
     .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
-
-    /* CARDS & GRIDS */
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
@@ -149,8 +123,6 @@
     .quick-card:hover { border-color: var(--primary); background: var(--primary-soft); }
     .quick-card h4 { font-size: 14px; margin-top: 8px; }
     .quick-card p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    /* FORMS */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px; }
     label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; color: #334155; }
     input, select, textarea {
@@ -158,8 +130,6 @@
       border-radius: 10px; font-size: 14px; font-family: inherit; background: #fff;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
-
-    /* QUIZ STAGE */
     .quiz-box { max-width: 760px; margin: 0 auto; }
     .progress-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 12px 0 20px; }
     .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
@@ -183,13 +153,9 @@
       font-weight: 700; cursor: pointer; font-size: 14px;
     }
     .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .feedback-panel {
-      margin-top: 18px; padding: 16px; border-radius: 12px; border: 1px solid;
-    }
+    .feedback-panel { margin-top: 18px; padding: 16px; border-radius: 12px; border: 1px solid; }
     .feedback-panel.ok { background: var(--success-soft); border-color: #86efac; color: #14532d; }
     .feedback-panel.err { background: var(--danger-soft); border-color: #fca5a5; color: #7f1d1d; }
-
-    /* TABLE */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
@@ -198,11 +164,9 @@
     .b-blue { background: #dbeafe; color: #1e40af; }
     .b-green { background: #dcfce7; color: #166534; }
     .b-amber { background: #fef3c7; color: #92400e; }
-
     .hidden { display: none !important; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 14px; } .mt-4 { margin-top: 20px; }
-
     @media (max-width: 900px) {
       .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 40; transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
@@ -220,7 +184,6 @@
 </head>
 <body>
 
-  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-icon">✦</div>
@@ -246,7 +209,6 @@
     <button class="nav-item" data-view="settings" onclick="switchView('settings')">⚙️ Pengaturan & Cloud</button>
   </aside>
 
-  <!-- MAIN AREA -->
   <div class="main">
     <header class="topbar">
       <div class="topbar-left">
@@ -254,14 +216,13 @@
         <div class="page-title" id="topbarTitle">Dashboard</div>
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
-        <span class="status-pill" id="dbStatusPill"><span class="dot" id="dbDot"></span> <span id="dbStatusText">Menghubungkan Cloud...</span></span>
+        <span class="status-pill" id="dbStatusPill"><span class="dot" id="dbDot"></span> <span id="dbStatusText">Mode Lokal</span></span>
         <span class="status-pill" style="background:#1e293b;color:#fff;" id="activeStudentPill">Banafsha</span>
       </div>
     </header>
 
     <main class="content">
 
-      <!-- 1. DASHBOARD -->
       <section id="view-dashboard">
         <div class="hero-bar">
           <div>
@@ -277,7 +238,7 @@
             <div class="stat-icon">📚</div>
           </div>
           <div class="card stat-card">
-            <div><div class="stat-label">Keterampilan</div><div class="stat-val" id="statSkills">19</div></div>
+            <div><div class="stat-label">Keterampilan</div><div class="stat-val" id="statSkills">21</div></div>
             <div class="stat-icon">🎯</div>
           </div>
           <div class="card stat-card">
@@ -337,7 +298,6 @@
         </div>
       </section>
 
-      <!-- 2. LATIHAN INTERAKTIF -->
       <section id="view-quiz" class="hidden">
         <div class="card" id="quizSetupCard">
           <h2>Pengaturan Sesi Latihan Interaktif</h2>
@@ -356,7 +316,6 @@
                 <option value="English">English (CEFR Pre-A1)</option>
                 <option value="Bahasa Indonesia">Bahasa Indonesia</option>
                 <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
-                <option value="Seni & Budaya">Seni & Budaya</option>
               </select>
             </div>
             <div>
@@ -387,7 +346,6 @@
           </div>
         </div>
 
-        <!-- AREA MENGERJAKAN SOAL -->
         <div class="card quiz-box hidden" id="quizStageCard">
           <div class="row-between">
             <span class="q-badge" id="qProgressLabel">Soal 1 dari 10</span>
@@ -401,11 +359,8 @@
           </div>
 
           <div class="q-prompt" id="qPromptText">Pertanyaan muncul di sini...</div>
-
-          <!-- Area Jawaban Dinamis -->
           <div id="qAnswerArea"></div>
 
-          <!-- Feedback Benar / Salah + Penjelasan + Ulangi / Lanjut -->
           <div id="qFeedbackBox" class="feedback-panel hidden">
             <div style="font-size:16px;font-weight:800;" id="fbTitle"></div>
             <div style="margin-top:6px;font-size:14px;line-height:1.5;" id="fbExplain"></div>
@@ -416,7 +371,6 @@
           </div>
         </div>
 
-        <!-- HASIL AKHIR SESI -->
         <div class="card quiz-box hidden" id="quizSummaryCard" style="text-align:center;">
           <div style="font-size:48px;">🏆</div>
           <h2 class="mt-2" id="sumTitle">Sesi Latihan Selesai!</h2>
@@ -433,11 +387,10 @@
         </div>
       </section>
 
-      <!-- 3. GENERATOR SOAL & MATERI BAB -->
       <section id="view-generator" class="hidden">
         <div class="card">
           <h2>Generator Soal Otomatis dari Materi Bab / Buku</h2>
-          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Tempel ringkasan materi bab buku pelajaran (atau unggah file .txt/.csv) untuk menghasilkan puluhan hingga ratusan soal variatif secara instan dan menyimpannya ke Bank Soal & Supabase.</p>
+          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Tempel ringkasan materi bab buku pelajaran (atau unggah file .txt/.csv) untuk menghasilkan puluhan hingga ratusan soal variatif secara instan.</p>
 
           <div class="form-grid mt-4">
             <div>
@@ -447,7 +400,6 @@
                 <option value="English">English</option>
                 <option value="Bahasa Indonesia">Bahasa Indonesia</option>
                 <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
-                <option value="Seni & Budaya">Seni & Budaya</option>
               </select>
             </div>
             <div>
@@ -468,18 +420,17 @@
           <div class="mt-2">
             <label>Upload File Materi (.txt / .csv) atau Ketik/Tempel Teks Materi di Bawah:</label>
             <input type="file" id="genFileInput" accept=".txt,.csv,.md" onchange="loadTextFile(event)" style="margin-bottom:10px;" />
-            <textarea id="genMaterialText" rows="6" placeholder="Tempel materi pelajaran kelas 2 SD di sini... Contoh: Pancasila memiliki 5 sila. Sila pertama berbunyi Ketuhanan Yang Maha Esa dilambangkan dengan Bintang..."></textarea>
+            <textarea id="genMaterialText" rows="6" placeholder="Tempel materi pelajaran kelas 2 SD di sini..."></textarea>
           </div>
 
           <div class="mt-3" style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="generateFromMaterial()">✨ Analisa Materi & Buat Soal Sekarang</button>
-            <button class="btn btn-outline" onclick="generateMathEnglishBulk()">⚡ Tambah +200 Soal Matematika & English Otomatis</button>
+            <button class="btn btn-outline" onclick="generateMathEnglishBulk()">⚡ Tambah +200 Soal Matematika Otomatis</button>
           </div>
           <div id="genResultMsg" class="mt-3" style="font-weight:700;color:var(--success);"></div>
         </div>
       </section>
 
-      <!-- 4. LEMBAR CETAK PDF -->
       <section id="view-print" class="hidden">
         <div class="card no-print">
           <h2>Generator Lembar Kerja Cetak (PDF)</h2>
@@ -516,7 +467,6 @@
         </div>
       </section>
 
-      <!-- 5. RIWAYAT BELAJAR -->
       <section id="view-history" class="hidden">
         <div class="card">
           <div class="row-between">
@@ -534,10 +484,9 @@
         </div>
       </section>
 
-      <!-- 6. KATALOG KETERAMPILAN -->
       <section id="view-skills" class="hidden">
         <div class="card">
-          <h2>Katalog Keterampilan Kelas 2 SD (Kurikulum & INNAKI V.2)</h2>
+          <h2>Katalog Keterampilan Kelas 2 SD</h2>
           <div class="table-wrap mt-3">
             <table>
               <thead>
@@ -549,7 +498,6 @@
         </div>
       </section>
 
-      <!-- 7. BANK SOAL -->
       <section id="view-bank" class="hidden">
         <div class="card">
           <div class="row-between">
@@ -576,7 +524,6 @@
         </div>
       </section>
 
-      <!-- 8. DATA SISWA -->
       <section id="view-students" class="hidden">
         <div class="card">
           <h2>Data Siswa Terdaftar</h2>
@@ -593,26 +540,25 @@
         </div>
       </section>
 
-      <!-- 9. PENGATURAN & SUPABASE -->
       <section id="view-settings" class="hidden">
         <div class="card">
           <h2>Pengaturan Koneksi Database Cloud (Supabase)</h2>
-          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Proyek Supabase <strong>BANAFSHA SMART CENTRE</strong> sudah terkonfigurasi otomatis agar bisa diakses dari perangkat mana saja.</p>
+          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Masukkan Project URL dan API Key (anon / publishable) dari menu <strong>Project Settings → API</strong> di Supabase.</p>
           <div class="form-grid mt-3">
             <div>
               <label>Supabase Project URL</label>
               <input type="text" id="cfgSupaUrl" value="https://vawipiicjikoegocezjl.supabase.co" />
             </div>
             <div>
-              <label>Supabase Anon Public Key</label>
-              <input type="password" id="cfgSupaKey" placeholder="Tempel anon key (eyJ...) dari Settings -> API Supabase" />
+              <label>Supabase Anon / Publishable Key</label>
+              <input type="password" id="cfgSupaKey" placeholder="Tempel API key anon / publishable di sini" />
             </div>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="saveSupabaseConfig()">Simpan & Hubungkan Cloud</button>
             <button class="btn btn-success" onclick="syncAllToSupabase()">☁️ Upload Semua Soal ke Supabase Sekarang</button>
           </div>
-          <div id="supaTestMsg" class="mt-3" style="font-size:13.5px;font-weight:700;"></div>
+          <div id="supaTestMsg" class="mt-3" style="font-size:13.5px;font-weight:700;white-space:pre-line;"></div>
         </div>
       </section>
 
@@ -620,7 +566,6 @@
   </div>
 
 <script>
-// ================= DATA KURIKULUM & SOAL INNAKI V.2 =================
 const DEFAULT_SKILLS = [
   { skill_id:'MTH-01', subject:'Matematika', domain:'Bilangan (0-100)', name:'Membilang & Menulis Bilangan 0-100' },
   { skill_id:'MTH-02', subject:'Matematika', domain:'Nilai Tempat', name:'Nilai Tempat Puluhan & Satuan' },
@@ -651,132 +596,63 @@ const SEED_QUESTIONS = [
   { id:'Q-M08-3', skill_id:'MTH-08', subject:'Matematika', q_type:'NUM', difficulty:'Sedang', prompt:'Jika 5 + 3 = ... + 4, angka yang tepat untuk mengisi titik-titik adalah', options:[], answer:'4', explain:'5 + 3 = 8, supaya ruas kanan juga 8 maka 4 + 4 = 8.' },
   { id:'Q-M09-1', skill_id:'MTH-09', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', prompt:'Satu loyang kue dipotong menjadi 2 bagian sama besar. Tiap bagian bernilai...', options:['1/2 (setengah)','1/4 (seperempat)','1/3 (sepertiga)','2/4'], answer:'1/2 (setengah)', explain:'Satu bagian dari 2 bagian sama besar disebut setengah atau 1/2.' },
   { id:'Q-M09-2', skill_id:'MTH-09', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', prompt:'Satu buah apel dibagi menjadi 4 bagian sama besar. Satu bagiannya disebut...', options:['1/4 (seperempat)','1/2 (setengah)','3/4','1 utuh'], answer:'1/4 (seperempat)', explain:'Satu bagian dari 4 bagian sama besar disebut seperempat atau 1/4.' },
-  { id:'Q-M09-3', skill_id:'MTH-09', subject:'Matematika', q_type:'TF', difficulty:'Sedang', prompt:'Benar atau Salah: Pecahan 1/2 lebih besar daripada 1/4 dari kue yang sama.', options:['Benar','Salah'], answer:'Benar', explain:'Membagi benda sama besar menjadi 2 bagian menghasilkan potongan lebih besar daripada dibagi 4.' },
-  { id:'Q-M10-1', skill_id:'MTH-10', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', prompt:'Mana yang biasanya lebih berat dibanding sebuah pensil kayu?', options:['Satu buku tebal','Satu helai daun','Satu bulpen ringan','Satu lembar kertas'], answer:'Satu buku tebal', explain:'Satu buku tebal umumnya lebih berat daripada pensil kayu.' },
-  { id:'Q-M10-2', skill_id:'MTH-10', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', prompt:'Kegiatan mencuci tangan memakan waktu lebih singkat daripada...', options:['Tidur malam','Membuka pintu','Menoleh ke kanan','Menekan tombol'], answer:'Tidur malam', explain:'Tidur malam berlangsung berjam-jam, jauh lebih lama daripada mencuci tangan.' },
-  { id:'Q-M10-3', skill_id:'MTH-10', subject:'Matematika', q_type:'TF', difficulty:'Sedang', prompt:'Benar atau Salah: Panjang meja tulis diukur menggunakan jengkal termasuk pengukuran satuan tidak baku.', options:['Benar','Salah'], answer:'Benar', explain:'Jengkal adalah bagian tubuh sehingga termasuk satuan panjang tidak baku.' },
-  { id:'Q-M11-1', skill_id:'MTH-11', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', prompt:'Benda berbentuk bola yang sering dipakai bermain di halaman adalah...', options:['Bola sepak','Buku tulis','Papan tulis','Kotak tisu'], answer:'Bola sepak', explain:'Bola sepak memiliki bentuk bangun ruang bola.' },
-  { id:'Q-M11-2', skill_id:'MTH-11', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', prompt:'Bangun datar yang memiliki 3 sisi adalah...', options:['Segitiga','Persegi','Lingkaran','Persegi panjang'], answer:'Segitiga', explain:'Segitiga mempunyai 3 sisi dan 3 sudut.' },
-  { id:'Q-M11-3', skill_id:'MTH-11', subject:'Matematika', q_type:'TF', difficulty:'Mudah', prompt:'Benar atau Salah: Papan tulis berbentuk persegi panjang memiliki 4 sisi.', options:['Benar','Salah'], answer:'Benar', explain:'Persegi panjang memiliki 4 sisi (dua pasang sisi yang berhadapan sama panjang).' },
   { id:'Q-M12-1', skill_id:'MTH-12', subject:'Matematika', q_type:'NUM', difficulty:'Mudah', prompt:'Lambang turus |||| (4 garis tegak dan 1 garis miring pencoret) mewakili angka berapa?', options:[], answer:'5', explain:'Satu ikat turus lengkap (4 tegak + 1 coret) bernilai 5.' },
-  { id:'Q-M12-2', skill_id:'MTH-12', subject:'Matematika', q_type:'NUM', difficulty:'Sedang', prompt:'Di kelas ada 14 siswa laki-laki dan 12 siswa perempuan. Berapa jumlah seluruh siswa?', options:[], answer:'26', explain:'Jumlah seluruh siswa = 14 + 12 = 26 siswa.' },
-  { id:'Q-M12-3', skill_id:'MTH-12', subject:'Matematika', q_type:'NUM', difficulty:'Sedang', prompt:'Ibu membeli 18 stiker, lalu diberikan kepada adik 7 stiker. Berapa sisa stiker Ibu?', options:[], answer:'11', explain:'Sisa stiker = 18 - 7 = 11 stiker.' },
   { id:'Q-E01', skill_id:'ENG-PH-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', prompt:'Dengarkan bunyi berikut. Kata mana yang memiliki vokal pendek /a/ seperti "cat"?', audio:'cat bag pen sun', options:['bag','pen','sun','pot'], answer:'bag', explain:'Kata "bag" berbunyi vokal pendek /a/ sama seperti "cat".' },
-  { id:'Q-E02', skill_id:'ENG-PH-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', prompt:'Dengarkan kata "SUN". Huruf vokal di tengahnya adalah...', audio:'sun', options:['u','a','e','i'], answer:'u', explain:'Kata "sun" memiliki huruf vokal pendek "u".' },
-  { id:'Q-E03', skill_id:'ENG-PH-01', subject:'English', q_type:'TF', difficulty:'Mudah', prompt:'Benar atau Salah: Kata "pen" dan "bed" sama-sama memakai vokal pendek "e".', audio:'pen bed', options:['Benar','Salah'], answer:'Benar', explain:'Baik "pen" maupun "bed" menggunakan huruf vokal pendek "e".' },
   { id:'Q-E04', skill_id:'ENG-U1-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', prompt:'Dengarkan dan pilih arti dari kata "Mother":', audio:'Mother', options:['Ibu','Ayah','Kakak laki-laki','Adik perempuan'], answer:'Ibu', explain:'"Mother" berarti Ibu.' },
-  { id:'Q-E05', skill_id:'ENG-U1-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', prompt:'Saudara perempuan dalam bahasa Inggris disebut...', audio:'Sister', options:['Sister','Brother','Father','Uncle'], answer:'Sister', explain:'"Sister" berarti saudara perempuan.' },
-  { id:'Q-E06', skill_id:'ENG-U1-01', subject:'English', q_type:'TF', difficulty:'Mudah', prompt:'Benar atau Salah: "Grandfather" artinya Kakek.', audio:'Grandfather', options:['Benar','Salah'], answer:'Benar', explain:'"Grandfather" berarti Kakek, sedangkan "Grandmother" berarti Nenek.' },
   { id:'Q-E07', skill_id:'ENG-U1-02', subject:'English', q_type:'ORDER', difficulty:'Sedang', prompt:'Susun kata berikut menjadi kalimat perkenalan yang tepat:', audio:'This is my mother', options:['my','This','mother','is'], answer:'This is my mother', explain:'Kalimat perkenalan yang tepat adalah "This is my mother".' },
-  { id:'Q-E08', skill_id:'ENG-U1-02', subject:'English', q_type:'MCQ', difficulty:'Sedang', prompt:'Lengkapi kalimat: "_____ is my father."', audio:'This is my father', options:['This','Are','Am','We'], answer:'This', explain:'Gunakan "This is my father" untuk memperkenalkan ayah.' },
-  { id:'Q-E09', skill_id:'ENG-U2-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', prompt:'Dengarkan instruksi berikut: "Open your book!" Artinya...', audio:'Open your book', options:['Buka bukumu','Tutup pintumu','Duduklah','Angkat tanganmu'], answer:'Buka bukumu', explain:'"Open your book" artinya buka bukumu.' },
-  { id:'Q-E10', skill_id:'ENG-U2-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', prompt:'Benda untuk menghapus tulisan pensil disebut...', audio:'Eraser', options:['Eraser','Ruler','Bag','Desk'], answer:'Eraser', explain:'"Eraser" artinya penghapus.' },
-  { id:'Q-E11', skill_id:'ENG-U2-02', subject:'English', q_type:'ORDER', difficulty:'HOTS', prompt:'Susun kata berikut menjadi kalimat permintaan sopan:', audio:'Can I have a pencil', options:['a','Can','pencil','have','I'], answer:'Can I have a pencil', explain:'Susunan yang tepat: "Can I have a pencil".' },
-  { id:'Q-E12', skill_id:'ENG-U2-02', subject:'English', q_type:'MCQ', difficulty:'HOTS', prompt:'Jika ingin meminjam penggaris (ruler), kamu bisa berkata...', audio:'Can I have a ruler please', options:['Can I have a ruler, please?','Good night, teacher','I am ten years old','Where is the cat?'], answer:'Can I have a ruler, please?', explain:'Kalimat "Can I have a ruler, please?" digunakan untuk meminta penggaris dengan sopan.' },
-  { id:'Q-E13', skill_id:'ENG-U3-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', prompt:'Dengarkan kata warna berikut: "YELLOW". Artinya adalah...', audio:'Yellow', options:['Kuning','Merah','Biru','Hijau'], answer:'Kuning', explain:'"Yellow" berarti kuning.' },
-  { id:'Q-E14', skill_id:'ENG-U3-01', subject:'English', q_type:'TF', difficulty:'Mudah', prompt:'Benar atau Salah: Kata "Green" berarti Hijau.', audio:'Green', options:['Benar','Salah'], answer:'Benar', explain:'"Green" berarti warna hijau.' },
-  { id:'Q-E15', skill_id:'ENG-U4-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', prompt:'Dengarkan kata berikut: "MILK". Artinya adalah...', audio:'Milk', options:['Susu','Nasi','Roti','Air'], answer:'Susu', explain:'"Milk" berarti susu.' },
-  { id:'Q-E16', skill_id:'ENG-U4-01', subject:'English', q_type:'ORDER', difficulty:'Sedang', prompt:'Susun kata berikut menjadi kalimat sederhana:', audio:'I like apples', options:['apples','like','I'], answer:'I like apples', explain:'Susunan kalimat yang tepat adalah "I like apples".' },
   { id:'Q-PPK-1', skill_id:'PPK-01', subject:'Pendidikan Pancasila', q_type:'MCQ', difficulty:'Mudah', prompt:'Lambang sila pertama Pancasila "Ketuhanan Yang Maha Esa" adalah...', options:['Bintang','Rantai','Pohon Beringin','Kepala Banteng'], answer:'Bintang', explain:'Sila ke-1 dilambangkan dengan Bintang emas.' },
   { id:'Q-IND-1', skill_id:'IND-01', subject:'Bahasa Indonesia', q_type:'MCQ', difficulty:'Mudah', prompt:'Tanda baca yang digunakan di akhir kalimat tanya adalah...', options:['Tanda tanya (?)','Tanda seru (!)','Tanda titik (.)','Tanda koma (,)'], answer:'Tanda tanya (?)', explain:'Kalimat tanya selalu diakhiri dengan tanda tanya (?).' }
 ];
 
-// ================= GENERATOR PROGRAMATIK 400+ SOAL KELAS 2 SD =================
 function buildProceduralBank() {
   const list = [...SEED_QUESTIONS];
-  // MTH-01 & MTH-02: Nilai Tempat (60 soal)
   for (let n = 12; n <= 71; n++) {
     const pul = Math.floor(n / 10);
     const sat = n % 10;
     list.push({
-      id: `GEN-M02-${n}`,
-      skill_id: 'MTH-02',
-      subject: 'Matematika',
-      q_type: 'MCQ',
-      difficulty: 'Mudah',
+      id: `GEN-M02-${n}`, skill_id: 'MTH-02', subject: 'Matematika', q_type: 'MCQ', difficulty: 'Mudah',
       prompt: `Pada bilangan ${n}, angka yang menempati nilai puluhan adalah...`,
       options: Array.from(new Set([String(pul), String(sat), String(pul + 1), '0'])),
-      answer: String(pul),
-      explain: `Bilangan ${n} terdiri dari ${pul} puluhan dan ${sat} satuan.`
+      answer: String(pul), explain: `Bilangan ${n} terdiri dari ${pul} puluhan dan ${sat} satuan.`
     });
   }
-  // MTH-04: Penjumlahan Tanpa Menyimpan (80 soal)
   for (let i = 1; i <= 80; i++) {
     const a = 11 + (i % 45);
     const b = 10 + ((i * 3) % (9 - (a % 10) + 1)) + Math.floor(i / 20) * 10;
     const ans = a + b;
     list.push({
-      id: `GEN-M04-${i}`,
-      skill_id: 'MTH-04',
-      subject: 'Matematika',
-      q_type: i % 2 === 0 ? 'MCQ' : 'NUM',
-      difficulty: 'Mudah',
+      id: `GEN-M04-${i}`, skill_id: 'MTH-04', subject: 'Matematika', q_type: i % 2 === 0 ? 'MCQ' : 'NUM', difficulty: 'Mudah',
       prompt: `Berapa hasil dari ${a} + ${b} ?`,
       options: i % 2 === 0 ? [String(ans), String(ans + 10), String(ans - 2), String(ans + 1)] : [],
-      answer: String(ans),
-      explain: `Jumlahkan satuan (${a%10} + ${b%10} = ${(a%10)+(b%10)}) dan puluhan (${Math.floor(a/10)} + ${Math.floor(b/10)}), hasilnya ${ans}.`
+      answer: String(ans), explain: `Hasil penjumlahan ${a} + ${b} adalah ${ans}.`
     });
   }
-  // MTH-05: Penjumlahan Dengan Menyimpan (70 soal)
   for (let i = 1; i <= 70; i++) {
     const a = 26 + (i % 35);
     const b = 17 + ((i * 7) % 28);
     const ans = a + b;
     list.push({
-      id: `GEN-M05-${i}`,
-      skill_id: 'MTH-05',
-      subject: 'Matematika',
-      q_type: 'MCQ',
-      difficulty: 'Sedang',
+      id: `GEN-M05-${i}`, skill_id: 'MTH-05', subject: 'Matematika', q_type: 'MCQ', difficulty: 'Sedang',
       prompt: `Hitung hasil penjumlahan: ${a} + ${b} = ...`,
       options: [String(ans), String(ans - 10), String(ans + 2), String(ans - 1)],
-      answer: String(ans),
-      explain: `Satuan ${a%10} + ${b%10} = ${(a%10)+(b%10)} (simpan 1 puluhan). Hasil akhirnya ${ans}.`
+      answer: String(ans), explain: `Hasil ${a} + ${b} adalah ${ans}.`
     });
   }
-  // MTH-06 & MTH-07: Pengurangan (80 soal)
-  for (let i = 1; i <= 80; i++) {
-    const a = 52 + (i % 45);
-    const b = 14 + (i % 32);
-    const ans = a - b;
-    list.push({
-      id: `GEN-M07-${i}`,
-      skill_id: a % 10 < b % 10 ? 'MTH-07' : 'MTH-06',
-      subject: 'Matematika',
-      q_type: i % 3 === 0 ? 'NUM' : 'MCQ',
-      difficulty: a % 10 < b % 10 ? 'HOTS' : 'Sedang',
-      prompt: `Hitung hasil pengurangan: ${a} - ${b} = ...`,
-      options: i % 3 === 0 ? [] : [String(ans), String(ans + 10), String(ans - 1), String(ans + 2)],
-      answer: String(ans),
-      explain: `Hasil pengurangan ${a} dikurangi ${b} adalah ${ans}.`
-    });
-  }
-  // English Vocabulary & Numbers (60 soal)
   const vocabPairs = [
-    ['Red','Merah'],['Blue','Biru'],['Green','Hijau'],['Yellow','Kuning'],['Black','Hitam'],['White','Putih'],
-    ['Book','Buku'],['Pencil','Pensil'],['Ruler','Penggaris'],['Bag','Tas'],['Desk','Meja belajar'],['Chair','Kursi'],
-    ['Father','Ayah'],['Mother','Ibu'],['Brother','Saudara laki-laki'],['Sister','Saudara perempuan'],
-    ['Apple','Apel'],['Banana','Pisang'],['Milk','Susu'],['Bread','Roti'],['Rice','Nasi'],['Water','Air'],
-    ['Cat','Kucing'],['Dog','Anjing'],['Bird','Burung'],['Fish','Ikan'],['Ten','Sepuluh'],['Twenty','Dua puluh']
+    ['Red','Merah'],['Blue','Biru'],['Green','Hijau'],['Yellow','Kuning'],['Book','Buku'],['Pencil','Pensil'],
+    ['Ruler','Penggaris'],['Bag','Tas'],['Father','Ayah'],['Mother','Ibu'],['Apple','Apel'],['Milk','Susu']
   ];
   vocabPairs.forEach(([en, idn], idx) => {
     list.push({
-      id: `GEN-ENG-${idx+1}`,
-      skill_id: idx < 6 ? 'ENG-U3-01' : idx < 12 ? 'ENG-U2-01' : idx < 16 ? 'ENG-U1-01' : 'ENG-U4-01',
-      subject: 'English',
-      q_type: 'MCQ',
-      difficulty: 'Mudah',
-      prompt: `Apa arti kata bahasa Inggris "${en}" dalam bahasa Indonesia?`,
-      audio: en,
-      options: [idn, vocabPairs[(idx+3)%vocabPairs.length][1], vocabPairs[(idx+7)%vocabPairs.length][1], vocabPairs[(idx+11)%vocabPairs.length][1]],
-      answer: idn,
-      explain: `Kata "${en}" dalam bahasa Indonesia artinya "${idn}".`
+      id: `GEN-ENG-${idx+1}`, skill_id: 'ENG-U3-01', subject: 'English', q_type: 'MCQ', difficulty: 'Mudah',
+      prompt: `Apa arti kata bahasa Inggris "${en}" dalam bahasa Indonesia?`, audio: en,
+      options: [idn, vocabPairs[(idx+2)%vocabPairs.length][1], vocabPairs[(idx+4)%vocabPairs.length][1], vocabPairs[(idx+6)%vocabPairs.length][1]],
+      answer: idn, explain: `Kata "${en}" artinya "${idn}".`
     });
   });
   return list;
 }
 
-// ================= STATE APLIKASI =================
 let state = {
   skills: DEFAULT_SKILLS,
   questions: [],
@@ -788,36 +664,24 @@ let state = {
   supaOnline: false
 };
 
-let quizSession = {
-  items: [],
-  index: 0,
-  correct: 0,
-  answered: false,
-  startTime: 0,
-  selectedOrder: []
-};
+let quizSession = { items: [], index: 0, correct: 0, answered: false, startTime: 0, selectedOrder: [] };
 
-// ================= INISIALISASI =================
 window.addEventListener('DOMContentLoaded', async () => {
-  const savedQ = localStorage.getItem('bsc_questions_v3');
+  const savedQ = localStorage.getItem('bsc_questions_v4');
   state.questions = savedQ ? JSON.parse(savedQ) : buildProceduralBank();
-  if (!savedQ) localStorage.setItem('bsc_questions_v3', JSON.stringify(state.questions));
+  if (!savedQ) localStorage.setItem('bsc_questions_v4', JSON.stringify(state.questions));
 
-  const savedHist = localStorage.getItem('bsc_history_v3');
-  state.history = savedHist ? JSON.parse(savedHist) : [
-    { date: '2026-11-25', student: 'Banafsha', topic: 'MTH-01: Membilang 0-100', correct: '10/10', score: 100 },
-    { date: '2026-11-25', student: 'Banafsha', topic: 'MTH-02: Nilai Tempat', correct: '10/10', score: 100 },
-    { date: '2026-11-25', student: 'Banafsha', topic: 'ENG-PH-01: Phonics', correct: '6/6', score: 100 }
-  ];
+  const savedHist = localStorage.getItem('bsc_history_v4');
+  state.history = savedHist ? JSON.parse(savedHist) : [];
 
-  const savedStud = localStorage.getItem('bsc_students_v3');
+  const savedStud = localStorage.getItem('bsc_students_v4');
   if (savedStud) state.students = JSON.parse(savedStud);
 
   document.getElementById('cfgSupaUrl').value = state.supaUrl;
   document.getElementById('cfgSupaKey').value = state.supaKey;
 
   refreshAllUI();
-  await checkAndPullSupabase();
+  if (state.supaKey) await checkAndPullSupabase('');
 });
 
 function refreshAllUI() {
@@ -828,18 +692,15 @@ function refreshAllUI() {
   document.getElementById('bankTotalLabel').textContent = state.questions.length.toLocaleString('id-ID');
   document.getElementById('activeStudentPill').textContent = state.activeStudent;
 
-  // Komposisi mapel
   const counts = {};
   state.questions.forEach(q => { counts[q.subject] = (counts[q.subject] || 0) + 1; });
-  const breakdownHtml = Object.entries(counts).map(([sub, cnt]) => `
+  document.getElementById('subjectBreakdown').innerHTML = Object.entries(counts).map(([sub, cnt]) => `
     <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
       <strong>${sub}</strong>
       <span style="color:var(--muted);font-weight:700;">${cnt.toLocaleString('id-ID')} soal</span>
     </div>
   `).join('');
-  document.getElementById('subjectBreakdown').innerHTML = breakdownHtml;
 
-  // Populate Student Dropdown
   document.getElementById('quizStudentSelect').innerHTML = state.students.map(s => `<option value="${s}">${s}</option>`).join('');
   filterSkillDropdown();
   renderSkillsTable();
@@ -851,9 +712,7 @@ function refreshAllUI() {
 function switchView(viewName) {
   document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
   document.getElementById('view-' + viewName).classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.view === viewName);
-  });
+  document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewName));
   const titles = {
     dashboard:'Dashboard', quiz:'Latihan Interaktif', generator:'Generator Soal & Materi',
     print:'Generator Lembar Cetak', history:'Riwayat Belajar', skills:'Katalog Keterampilan',
@@ -863,55 +722,64 @@ function switchView(viewName) {
   document.getElementById('sidebar').classList.remove('open');
 }
 
-// ================= KONEKSI SUPABASE REST API =================
 async function supaFetch(path, options = {}) {
-  if (!state.supaUrl || !state.supaKey) return null;
-  const res = await fetch(`${state.supaUrl.replace(/\/$/, '')}/rest/v1/${path}`, {
+  const cleanUrl = (state.supaUrl || '').trim().replace(/\/$/, '');
+  const cleanKey = (state.supaKey || '').trim();
+  const res = await fetch(`${cleanUrl}/rest/v1/${path}`, {
     ...options,
     headers: {
-      'apikey': state.supaKey,
-      'Authorization': `Bearer ${state.supaKey}`,
+      'apikey': cleanKey,
+      'Authorization': `Bearer ${cleanKey}`,
       'Content-Type': 'application/json',
       'Prefer': 'resolution=merge-duplicates,return=representation',
       ...(options.headers || {})
     }
   });
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
+  const text = await res.text();
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${text}`);
+  return text ? JSON.parse(text) : [];
 }
 
-async function checkAndPullSupabase() {
+async function checkAndPullSupabase(customMsgTargetId = 'supaTestMsg') {
   const dot = document.getElementById('dbDot');
   const txt = document.getElementById('dbStatusText');
-  if (!state.supaKey) {
+  const msgEl = customMsgTargetId ? document.getElementById(customMsgTargetId) : null;
+
+  if (!state.supaKey || !state.supaUrl) {
     dot.classList.remove('online');
-    txt.textContent = 'Mode Lokal (Isi Key di Pengaturan untuk Cloud)';
-    return;
+    txt.textContent = 'Mode Lokal';
+    if (msgEl) msgEl.textContent = '⚠️ Key belum diisi.';
+    return false;
   }
+
   try {
     const remoteQ = await supaFetch('questions?select=*&limit=1000');
-    if (Array.isArray(remoteQ)) {
-      state.supaOnline = true;
-      dot.classList.add('online');
-      txt.textContent = 'Database Supabase Terhubung';
-      if (remoteQ.length > 0) {
-        const mapped = remoteQ.map(r => ({
-          id: r.id, skill_id: r.skill_id, subject: r.subject,
-          q_type: r.q_type || 'MCQ', difficulty: r.difficulty || 'Sedang',
-          prompt: r.prompt, audio: r.audio,
-          options: Array.isArray(r.options_json) ? r.options_json : [],
-          answer: r.answer, explain: r.explain
-        }));
-        const mapById = new Map(state.questions.map(q => [q.id, q]));
-        mapped.forEach(q => mapById.set(q.id, q));
-        state.questions = Array.from(mapById.values());
-        localStorage.setItem('bsc_questions_v3', JSON.stringify(state.questions));
-        refreshAllUI();
-      }
+    state.supaOnline = true;
+    dot.classList.add('online');
+    txt.textContent = 'Supabase Terhubung';
+
+    if (Array.isArray(remoteQ) && remoteQ.length > 0) {
+      const mapped = remoteQ.map(r => ({
+        id: r.id, skill_id: r.skill_id || 'MTH-01', subject: r.subject || 'Matematika',
+        q_type: r.q_type || 'MCQ', difficulty: r.difficulty || 'Sedang',
+        prompt: r.prompt, audio: r.audio,
+        options: Array.isArray(r.options_json) ? r.options_json : [],
+        answer: r.answer, explain: r.explain
+      }));
+      const mapById = new Map(state.questions.map(q => [q.id, q]));
+      mapped.forEach(q => mapById.set(q.id, q));
+      state.questions = Array.from(mapById.values());
+      localStorage.setItem('bsc_questions_v4', JSON.stringify(state.questions));
+      refreshAllUI();
     }
+    if (msgEl) msgEl.textContent = `✅ Terhubung ke Supabase! (${remoteQ.length} soal di cloud)`;
+    return true;
   } catch (e) {
+    state.supaOnline = false;
     dot.classList.remove('online');
-    txt.textContent = 'Offline / Key Belum Cocok';
+    txt.textContent = 'Offline / Cek Key';
+    if (msgEl) msgEl.textContent = `❌ Gagal terhubung:\n${e.message}\n\nPastikan:\n1) SQL tabel sudah dijalankan (klik Run tanpa error).\n2) Key yang dipakai adalah anon / publishable key dari Project Settings -> API.`;
+    return false;
   }
 }
 
@@ -920,20 +788,19 @@ async function saveSupabaseConfig() {
   state.supaKey = document.getElementById('cfgSupaKey').value.trim();
   localStorage.setItem('bsc_supa_url', state.supaUrl);
   localStorage.setItem('bsc_supa_key', state.supaKey);
-  const msg = document.getElementById('supaTestMsg');
-  msg.textContent = 'Menguji koneksi ke Supabase...';
-  await checkAndPullSupabase();
-  msg.textContent = state.supaOnline
-    ? '✅ Berhasil terhubung ke Supabase BANAFSHA SMART CENTRE!'
-    : '⚠️ Koneksi belum berhasil. Pastikan Anon Public Key (eyJ...) sudah benar dan SQL tabel sudah dijalankan.';
+  document.getElementById('supaTestMsg').textContent = '⏳ Menguji koneksi ke Supabase...';
+  await checkAndPullSupabase('supaTestMsg');
 }
 
 async function syncAllToSupabase() {
+  state.supaUrl = document.getElementById('cfgSupaUrl').value.trim() || state.supaUrl;
+  state.supaKey = document.getElementById('cfgSupaKey').value.trim() || state.supaKey;
   if (!state.supaKey) {
-    alert('Silakan masukkan Supabase Anon Key di menu Pengaturan & Cloud terlebih dahulu.');
+    alert('Silakan isi Supabase Anon / Publishable Key di menu Pengaturan & Cloud terlebih dahulu.');
     switchView('settings');
     return;
   }
+  const msgEl = document.getElementById('supaTestMsg');
   try {
     await supaFetch('skills', { method: 'POST', body: JSON.stringify(state.skills) });
     const payload = state.questions.map(q => ({
@@ -945,16 +812,18 @@ async function syncAllToSupabase() {
     for (let i = 0; i < payload.length; i += 100) {
       await supaFetch('questions', { method: 'POST', body: JSON.stringify(payload.slice(i, i + 100)) });
     }
+    state.supaOnline = true;
+    document.getElementById('dbDot').classList.add('online');
+    document.getElementById('dbStatusText').textContent = 'Supabase Terhubung';
+    if (msgEl) msgEl.textContent = `✅ Berhasil mengupload ${payload.length} soal ke Supabase!`;
     alert(`Berhasil menyinkronkan ${payload.length} soal ke Supabase!`);
-    await checkAndPullSupabase();
   } catch (err) {
+    if (msgEl) msgEl.textContent = `❌ Gagal upload:\n${err.message}`;
     alert('Gagal sync ke Supabase: ' + err.message);
   }
 }
 
-// ================= LOGIKA LATIHAN INTERAKTIF =================
 function setQuickCount(n) { document.getElementById('quizCountInput').value = n; }
-
 function filterSkillDropdown() {
   const sub = document.getElementById('quizSubjectSelect').value;
   const filtered = sub === 'ALL' ? state.skills : state.skills.filter(s => s.subject === sub);
@@ -962,7 +831,6 @@ function filterSkillDropdown() {
     `<option value="ALL">Semua Topik (${filtered.length} Keterampilan)</option>` +
     filtered.map(s => `<option value="${s.skill_id}">${s.skill_id} — ${s.name}</option>`).join('');
 }
-
 function startQuizWithSkill(skillId) {
   switchView('quiz');
   document.getElementById('quizSubjectSelect').value = 'ALL';
@@ -970,7 +838,6 @@ function startQuizWithSkill(skillId) {
   document.getElementById('quizSkillSelect').value = skillId;
   startQuizSession();
 }
-
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -979,121 +846,68 @@ function shuffle(arr) {
   }
   return a;
 }
-
 function startQuizSession() {
   const sub = document.getElementById('quizSubjectSelect').value;
   const skill = document.getElementById('quizSkillSelect').value;
   const diff = document.getElementById('quizDiffSelect').value;
   const count = Math.max(1, Math.min(100, parseInt(document.getElementById('quizCountInput').value) || 10));
-
-  let pool = state.questions.filter(q => {
-    if (sub !== 'ALL' && q.subject !== sub) return false;
-    if (skill !== 'ALL' && q.skill_id !== skill) return false;
-    if (diff !== 'ALL' && q.difficulty !== diff) return false;
-    return true;
-  });
-
-  if (pool.length === 0) {
-    alert('Belum ada soal untuk filter tersebut. Silakan pilih "Semua Topik" atau buat soal baru di Generator.');
-    return;
-  }
-
-  quizSession = {
-    items: shuffle(pool).slice(0, count),
-    index: 0,
-    correct: 0,
-    answered: false,
-    startTime: Date.now(),
-    selectedOrder: []
-  };
-
+  const pool = state.questions.filter(q =>
+    (sub === 'ALL' || q.subject === sub) &&
+    (skill === 'ALL' || q.skill_id === skill) &&
+    (diff === 'ALL' || q.difficulty === diff)
+  );
+  if (!pool.length) return alert('Belum ada soal untuk filter tersebut.');
+  quizSession = { items: shuffle(pool).slice(0, count), index: 0, correct: 0, answered: false, startTime: Date.now(), selectedOrder: [] };
   document.getElementById('quizSetupCard').classList.add('hidden');
   document.getElementById('quizSummaryCard').classList.add('hidden');
   document.getElementById('quizStageCard').classList.remove('hidden');
   renderCurrentQuestion();
 }
-
 function renderCurrentQuestion() {
   const q = quizSession.items[quizSession.index];
   quizSession.answered = false;
   quizSession.selectedOrder = [];
-
   document.getElementById('qProgressLabel').textContent = `Soal ${quizSession.index + 1} dari ${quizSession.items.length}`;
   document.getElementById('qSkillBadge').textContent = `${q.subject} • ${q.skill_id} (${q.difficulty || 'Sedang'})`;
   document.getElementById('qProgressBar').style.width = `${((quizSession.index + 1) / quizSession.items.length) * 100}%`;
   document.getElementById('qPromptText').textContent = q.prompt;
   document.getElementById('qFeedbackBox').classList.add('hidden');
-
-  const audioBox = document.getElementById('qAudioBox');
-  if (q.audio) {
-    audioBox.classList.remove('hidden');
-  } else {
-    audioBox.classList.add('hidden');
-  }
+  document.getElementById('qAudioBox').classList.toggle('hidden', !q.audio);
 
   const area = document.getElementById('qAnswerArea');
   if (q.q_type === 'NUM') {
-    area.innerHTML = `
-      <div style="display:flex;gap:10px;max-width:360px;">
-        <input type="text" id="numInput" placeholder="Ketik jawaban angka..." onkeydown="if(event.key==='Enter') submitNumAnswer()" />
-        <button class="btn btn-primary" onclick="submitNumAnswer()">Cek Jawaban</button>
-      </div>
-    `;
+    area.innerHTML = `<div style="display:flex;gap:10px;max-width:360px;"><input type="text" id="numInput" placeholder="Ketik jawaban angka..." onkeydown="if(event.key==='Enter') submitNumAnswer()" /><button class="btn btn-primary" onclick="submitNumAnswer()">Cek Jawaban</button></div>`;
     setTimeout(() => document.getElementById('numInput')?.focus(), 50);
   } else if (q.q_type === 'ORDER') {
-    const shuffledWords = shuffle(q.options);
     area.innerHTML = `
       <div class="order-chips" id="orderTarget"></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;" id="orderPool">
-        ${shuffledWords.map((w, i) => `<button class="chip" data-idx="${i}" onclick="pickOrderWord(this, '${w.replace(/'/g, "\\'")}')">${w}</button>`).join('')}
-      </div>
-      <div class="mt-3" style="display:flex;gap:10px;">
-        <button class="btn btn-outline btn-sm" onclick="renderCurrentQuestion()">Reset Susunan</button>
-        <button class="btn btn-primary btn-sm" onclick="submitOrderAnswer()">Periksa Kalimat</button>
-      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">${shuffle(q.options).map(w => `<button class="chip" onclick="pickOrderWord(this, '${w.replace(/'/g, "\\'")}')">${w}</button>`).join('')}</div>
+      <div class="mt-3" style="display:flex;gap:10px;"><button class="btn btn-outline btn-sm" onclick="renderCurrentQuestion()">Reset</button><button class="btn btn-primary btn-sm" onclick="submitOrderAnswer()">Periksa Kalimat</button></div>
     `;
   } else {
     const opts = q.q_type === 'TF' ? ['Benar', 'Salah'] : shuffle(q.options);
-    area.innerHTML = `<div class="options-list">${opts.map((opt, idx) => `
-      <button class="opt-btn" onclick="submitChoiceAnswer(this, '${opt.replace(/'/g, "\\'")}')">
-        <span style="width:28px;height:28px;border-radius:8px;background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">${String.fromCharCode(65+idx)}</span>
-        <span>${opt}</span>
-      </button>
-    `).join('')}</div>`;
+    area.innerHTML = `<div class="options-list">${opts.map((opt, idx) => `<button class="opt-btn" onclick="submitChoiceAnswer(this, '${opt.replace(/'/g, "\\'")}')"><span style="width:28px;height:28px;border-radius:8px;background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">${String.fromCharCode(65+idx)}</span><span>${opt}</span></button>`).join('')}</div>`;
   }
 }
-
 function speakCurrentAudio() {
   const q = quizSession.items[quizSession.index];
-  if (!q || !q.audio || !('speechSynthesis' in window)) return;
-  const utter = new SpeechSynthesisUtterance(q.audio);
-  utter.lang = 'en-US';
-  utter.rate = 0.85;
-  window.speechSynthesis.speak(utter);
+  if (q?.audio && 'speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(q.audio);
+    u.lang = 'en-US'; u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  }
 }
-
 function pickOrderWord(btn, word) {
   if (quizSession.answered) return;
-  btn.disabled = true;
-  btn.style.opacity = '0.4';
+  btn.disabled = true; btn.style.opacity = '0.4';
   quizSession.selectedOrder.push(word);
-  document.getElementById('orderTarget').innerHTML = quizSession.selectedOrder
-    .map(w => `<span class="chip selected">${w}</span>`).join('');
+  document.getElementById('orderTarget').innerHTML = quizSession.selectedOrder.map(w => `<span class="chip selected">${w}</span>`).join('');
 }
-
-function submitOrderAnswer() {
-  if (quizSession.answered) return;
-  const userAns = quizSession.selectedOrder.join(' ').trim();
-  evaluateAnswer(userAns);
-}
-
+function submitOrderAnswer() { if (!quizSession.answered) evaluateAnswer(quizSession.selectedOrder.join(' ').trim()); }
 function submitNumAnswer() {
-  if (quizSession.answered) return;
   const val = (document.getElementById('numInput')?.value || '').trim();
-  if (!val) return;
-  evaluateAnswer(val);
+  if (!quizSession.answered && val) evaluateAnswer(val);
 }
-
 function submitChoiceAnswer(btn, chosen) {
   if (quizSession.answered) return;
   const q = quizSession.items[quizSession.index];
@@ -1104,76 +918,45 @@ function submitChoiceAnswer(btn, chosen) {
   if (chosen !== q.answer) btn.classList.add('wrong');
   evaluateAnswer(chosen);
 }
-
 function evaluateAnswer(userAns) {
   quizSession.answered = true;
   const q = quizSession.items[quizSession.index];
   const isOk = userAns.toLowerCase() === String(q.answer).trim().toLowerCase();
   if (isOk) quizSession.correct++;
-
   const fb = document.getElementById('qFeedbackBox');
   fb.className = 'feedback-panel ' + (isOk ? 'ok' : 'err');
-  document.getElementById('fbTitle').textContent = isOk
-    ? '🎉 Hebat! Jawaban Kamu Benar!'
-    : `💡 Belum Tepat — Jawaban yang benar adalah: "${q.answer}"`;
-  document.getElementById('fbExplain').textContent = 'Penjelasan: ' + (q.explain || 'Perhatikan kembali konsep pada materi ini.');
+  document.getElementById('fbTitle').textContent = isOk ? '🎉 Hebat! Jawaban Kamu Benar!' : `💡 Belum Tepat — Jawaban yang benar: "${q.answer}"`;
+  document.getElementById('fbExplain').textContent = 'Penjelasan: ' + (q.explain || '');
   fb.classList.remove('hidden');
 }
-
 function retryCurrentQuestion() {
-  // Jika sebelumnya sudah terhitung benar lalu diulang, kurangi 1 agar skor tetap akurat
-  const fb = document.getElementById('qFeedbackBox');
-  if (fb.classList.contains('ok') && quizSession.correct > 0) {
-    quizSession.correct--;
-  }
+  if (document.getElementById('qFeedbackBox').classList.contains('ok') && quizSession.correct > 0) quizSession.correct--;
   renderCurrentQuestion();
 }
-
 async function nextQuestion() {
-  if (quizSession.index + 1 < quizSession.items.length) {
-    quizSession.index++;
-    renderCurrentQuestion();
-  } else {
-    await finishQuizSession();
-  }
+  if (quizSession.index + 1 < quizSession.items.length) { quizSession.index++; renderCurrentQuestion(); }
+  else await finishQuizSession();
 }
-
 async function finishQuizSession() {
   const total = quizSession.items.length;
   const pct = Math.round((quizSession.correct / total) * 100);
   const dur = Math.max(1, Math.round((Date.now() - quizSession.startTime) / 1000));
   const student = document.getElementById('quizStudentSelect').value || 'Banafsha';
   const sub = document.getElementById('quizSubjectSelect').value;
-
-  const record = {
-    date: new Date().toISOString().slice(0, 10),
-    student,
-    topic: sub === 'ALL' ? 'Campuran Kelas 2 SD' : sub,
-    correct: `${quizSession.correct}/${total}`,
-    score: pct
-  };
-  state.history.unshift(record);
-  localStorage.setItem('bsc_history_v3', JSON.stringify(state.history));
-
+  const rec = { date: new Date().toISOString().slice(0, 10), student, topic: sub === 'ALL' ? 'Campuran Kelas 2 SD' : sub, correct: `${quizSession.correct}/${total}`, score: pct };
+  state.history.unshift(rec);
+  localStorage.setItem('bsc_history_v4', JSON.stringify(state.history));
   if (state.supaOnline) {
-    supaFetch('quiz_attempts', {
-      method: 'POST',
-      body: JSON.stringify({
-        student_name: student, subject: sub, total_questions: total,
-        correct_count: quizSession.correct, score_pct: pct, duration_sec: dur
-      })
-    }).catch(() => {});
+    supaFetch('quiz_attempts', { method: 'POST', body: JSON.stringify({ student_name: student, subject: sub, total_questions: total, correct_count: quizSession.correct, score_pct: pct, duration_sec: dur }) }).catch(() => {});
   }
-
   document.getElementById('quizStageCard').classList.add('hidden');
   document.getElementById('quizSummaryCard').classList.remove('hidden');
   document.getElementById('sumScore').textContent = pct + '%';
   document.getElementById('sumCorrect').textContent = `${quizSession.correct}/${total}`;
   document.getElementById('sumTime').textContent = dur + ' dtk';
-  document.getElementById('sumSubtitle').textContent = `Siswa: ${student} • Mata Pelajaran: ${record.topic}`;
+  document.getElementById('sumSubtitle').textContent = `Siswa: ${student} • Mata Pelajaran: ${rec.topic}`;
   refreshAllUI();
 }
-
 function abortQuiz() { resetQuizUI(); }
 function resetQuizUI() {
   document.getElementById('quizStageCard').classList.add('hidden');
@@ -1181,174 +964,74 @@ function resetQuizUI() {
   document.getElementById('quizSetupCard').classList.remove('hidden');
 }
 
-// ================= GENERATOR DARI MATERI BAB =================
 function loadTextFile(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => { document.getElementById('genMaterialText').value = ev.target.result; };
-  reader.readAsText(file);
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => document.getElementById('genMaterialText').value = ev.target.result;
+  r.readAsText(f);
 }
-
 function generateFromMaterial() {
   const subject = document.getElementById('genSubject').value;
   const chapter = document.getElementById('genChapter').value.trim() || 'Materi Bab Baru';
   const target = parseInt(document.getElementById('genTargetCount').value) || 50;
   const raw = document.getElementById('genMaterialText').value.trim();
-
-  if (raw.length < 15) {
-    alert('Silakan ketik atau unggah teks materi pelajaran terlebih dahulu.');
-    return;
-  }
-
-  const sentences = raw.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.split(' ').length >= 4);
-  if (sentences.length === 0) {
-    alert('Teks materi terlalu pendek. Tambahkan beberapa kalimat lengkap.');
-    return;
-  }
-
+  if (raw.length < 10) return alert('Ketik atau unggah teks materi terlebih dahulu.');
+  const sentences = raw.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.split(' ').length >= 3);
+  if (!sentences.length) return alert('Tambahkan minimal satu kalimat materi.');
   const created = [];
   for (let i = 0; i < target; i++) {
     const sent = sentences[i % sentences.length];
     const words = sent.split(/\s+/);
-    const candidates = words.filter(w => w.replace(/[^a-zA-Z0-9]/g, '').length >= 4);
-    const keyWord = (candidates[i % candidates.length] || words[words.length - 1]).replace(/[.,!?;:"]/g, '');
-    const masked = sent.replace(keyWord, '________');
-
-    if (i % 3 === 0) {
-      created.push({
-        id: `MAT-${Date.now()}-${i}`,
-        skill_id: subject === 'Matematika' ? 'MTH-12' : subject === 'English' ? 'ENG-U4-01' : 'IND-01',
-        subject,
-        q_type: 'TF',
-        difficulty: 'Mudah',
-        prompt: `Benar atau Salah berdasarkan materi "${chapter}": "${sent}."`,
-        options: ['Benar', 'Salah'],
-        answer: 'Benar',
-        explain: `Pernyataan tersebut sesuai dengan isi materi pada bab "${chapter}".`
-      });
-    } else {
-      const distractors = ['Tidak ada', 'Semua salah', 'Belum tentu'];
-      sentences.forEach(s => {
-        const w = s.split(/\s+/).find(x => x.length >= 4 && x.toLowerCase() !== keyWord.toLowerCase());
-        if (w && distractors.length < 6) distractors.push(w.replace(/[.,!?;:"]/g, ''));
-      });
-      const opts = Array.from(new Set([keyWord, ...distractors])).slice(0, 4);
-      created.push({
-        id: `MAT-${Date.now()}-${i}`,
-        skill_id: subject === 'Matematika' ? 'MTH-12' : subject === 'English' ? 'ENG-U4-01' : 'IND-01',
-        subject,
-        q_type: 'MCQ',
-        difficulty: i % 4 === 0 ? 'HOTS' : 'Sedang',
-        prompt: `Lengkapi kalimat dari materi "${chapter}" berikut: "${masked}"`,
-        options: opts,
-        answer: keyWord,
-        explain: `Kata yang tepat sesuai bacaan adalah "${keyWord}" (${sent}).`
-      });
-    }
+    const keyWord = (words.find(w => w.replace(/[^a-zA-Z0-9]/g, '').length >= 4) || words[0]).replace(/[.,!?;:"]/g, '');
+    created.push({
+      id: `MAT-${Date.now()}-${i}`, skill_id: subject === 'Matematika' ? 'MTH-12' : subject === 'English' ? 'ENG-U4-01' : 'IND-01',
+      subject, q_type: 'MCQ', difficulty: 'Sedang',
+      prompt: `Berdasarkan bab "${chapter}", lengkapi: "${sent.replace(keyWord, '_____')}"`,
+      options: [keyWord, 'Pilihan A', 'Pilihan B', 'Pilihan C'], answer: keyWord, explain: `Jawaban yang tepat adalah "${keyWord}".`
+    });
   }
-
   state.questions = [...created, ...state.questions];
-  localStorage.setItem('bsc_questions_v3', JSON.stringify(state.questions));
+  localStorage.setItem('bsc_questions_v4', JSON.stringify(state.questions));
   refreshAllUI();
-  document.getElementById('genResultMsg').textContent = `✅ Berhasil membuat ${created.length} soal baru untuk ${subject} (${chapter})! Total Bank Soal sekarang: ${state.questions.length} soal.`;
+  document.getElementById('genResultMsg').textContent = `✅ Berhasil membuat ${created.length} soal baru! Total: ${state.questions.length} soal.`;
 }
-
 function generateMathEnglishBulk() {
   const extra = [];
   for (let i = 1; i <= 200; i++) {
-    const a = 15 + (i % 50);
-    const b = 12 + ((i * 5) % 35);
-    extra.push({
-      id: `BULK-${Date.now()}-${i}`,
-      skill_id: 'MTH-05',
-      subject: 'Matematika',
-      q_type: 'MCQ',
-      difficulty: 'Sedang',
-      prompt: `Latihan Cepat #${i}: Berapakah hasil dari ${a} + ${b} ?`,
-      options: [String(a+b), String(a+b+10), String(a+b-1), String(a+b+2)],
-      answer: String(a+b),
-      explain: `${a} + ${b} = ${a+b}.`
-    });
+    const a = 15 + (i % 50), b = 12 + ((i * 5) % 35);
+    extra.push({ id: `BULK-${Date.now()}-${i}`, skill_id: 'MTH-05', subject: 'Matematika', q_type: 'MCQ', difficulty: 'Sedang', prompt: `Latihan #${i}: Berapakah ${a} + ${b} ?`, options: [String(a+b), String(a+b+10), String(a+b-1), String(a+b+2)], answer: String(a+b), explain: `${a} + ${b} = ${a+b}.` });
   }
   state.questions = [...extra, ...state.questions];
-  localStorage.setItem('bsc_questions_v3', JSON.stringify(state.questions));
+  localStorage.setItem('bsc_questions_v4', JSON.stringify(state.questions));
   refreshAllUI();
-  document.getElementById('genResultMsg').textContent = `✅ Berhasil menambahkan +200 soal baru! Total Bank Soal: ${state.questions.length} soal.`;
+  document.getElementById('genResultMsg').textContent = `✅ Ditambahkan +200 soal! Total Bank Soal: ${state.questions.length} soal.`;
 }
-
-// ================= LEMBAR CETAK & TABEL =================
 function renderPrintableSheet() {
   const sub = document.getElementById('printSubject').value;
   const cnt = parseInt(document.getElementById('printCount').value) || 15;
   const pool = shuffle(sub === 'ALL' ? state.questions : state.questions.filter(q => q.subject === sub)).slice(0, cnt);
-
-  document.getElementById('printQuestionsList').innerHTML = pool.map((q, idx) => `
-    <div style="margin-bottom:16px;page-break-inside:avoid;">
-      <div style="font-weight:700;">${idx + 1}. ${q.prompt}</div>
-      ${q.options && q.options.length > 0
-        ? `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px;padding-left:18px;">
-            ${q.options.map((o, i) => `<div>${String.fromCharCode(65+i)}. ${o}</div>`).join('')}
-           </div>`
-        : `<div style="margin-top:8px;padding-left:18px;">Jawaban: ______________________</div>`
-      }
-    </div>
-  `).join('');
+  document.getElementById('printQuestionsList').innerHTML = pool.map((q, idx) => `<div style="margin-bottom:14px;"><strong>${idx + 1}. ${q.prompt}</strong>${q.options?.length ? `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:4px;padding-left:16px;">${q.options.map((o, i) => `<div>${String.fromCharCode(65+i)}. ${o}</div>`).join('')}</div>` : `<div style="margin-top:6px;padding-left:16px;">Jawaban: _________________</div>`}</div>`).join('');
 }
-
 function renderSkillsTable() {
-  document.getElementById('skillsTableBody').innerHTML = state.skills.map(s => `
-    <tr>
-      <td><span class="badge b-blue">${s.skill_id}</span></td>
-      <td>${s.subject}</td>
-      <td>${s.domain}</td>
-      <td><strong>${s.name}</strong></td>
-      <td><button class="btn btn-primary btn-sm" onclick="startQuizWithSkill('${s.skill_id}')">Latih Topik</button></td>
-    </tr>
-  `).join('');
+  document.getElementById('skillsTableBody').innerHTML = state.skills.map(s => `<tr><td><span class="badge b-blue">${s.skill_id}</span></td><td>${s.subject}</td><td>${s.domain}</td><td><strong>${s.name}</strong></td><td><button class="btn btn-primary btn-sm" onclick="startQuizWithSkill('${s.skill_id}')">Latih Topik</button></td></tr>`).join('');
 }
-
 function renderBankTable() {
   const sub = document.getElementById('bankFilterSub').value;
   const filtered = sub === 'ALL' ? state.questions : state.questions.filter(q => q.subject === sub);
-  document.getElementById('bankTableBody').innerHTML = filtered.slice(0, 100).map(q => `
-    <tr>
-      <td><small>${q.id}</small></td>
-      <td><span class="badge b-blue">${q.skill_id}</span></td>
-      <td>${q.q_type}</td>
-      <td>${q.prompt}</td>
-      <td><strong>${q.answer}</strong></td>
-    </tr>
-  `).join('');
+  document.getElementById('bankTableBody').innerHTML = filtered.slice(0, 100).map(q => `<tr><td><small>${q.id}</small></td><td><span class="badge b-blue">${q.skill_id}</span></td><td>${q.q_type}</td><td>${q.prompt}</td><td><strong>${q.answer}</strong></td></tr>`).join('');
 }
-
 function renderHistory() {
-  document.getElementById('historyTableBody').innerHTML = state.history.map(h => `
-    <tr>
-      <td>${h.date}</td>
-      <td><strong>${h.student}</strong></td>
-      <td>${h.topic}</td>
-      <td>${h.correct}</td>
-      <td><strong>${h.score}%</strong></td>
-      <td><span class="badge ${h.score >= 80 ? 'b-green' : 'b-amber'}">${h.score >= 80 ? 'Tuntas' : 'Perlu Latihan'}</span></td>
-    </tr>
-  `).join('');
+  document.getElementById('historyTableBody').innerHTML = state.history.map(h => `<tr><td>${h.date}</td><td><strong>${h.student}</strong></td><td>${h.topic}</td><td>${h.correct}</td><td><strong>${h.score}%</strong></td><td><span class="badge ${h.score >= 80 ? 'b-green' : 'b-amber'}">${h.score >= 80 ? 'Tuntas' : 'Latihan'}</span></td></tr>`).join('');
 }
-
 function renderStudents() {
-  document.getElementById('studentsList').innerHTML = state.students.map(s => `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
-      <strong>👧 ${s}</strong>
-      <button class="btn btn-outline btn-sm" onclick="state.activeStudent='${s}';refreshAllUI();">Jadikan Aktif</button>
-    </div>
-  `).join('');
+  document.getElementById('studentsList').innerHTML = state.students.map(s => `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;"><strong>👧 ${s}</strong><button class="btn btn-outline btn-sm" onclick="state.activeStudent='${s}';refreshAllUI();">Jadikan Aktif</button></div>`).join('');
 }
-
 function addStudent() {
   const name = document.getElementById('newStudentName').value.trim();
   if (!name) return;
   state.students.push(name);
-  localStorage.setItem('bsc_students_v3', JSON.stringify(state.students));
+  localStorage.setItem('bsc_students_v4', JSON.stringify(state.students));
   document.getElementById('newStudentName').value = '';
   refreshAllUI();
 }
