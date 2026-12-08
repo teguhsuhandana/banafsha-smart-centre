@@ -1473,5 +1473,38 @@ function addStudent() {
     },
   };
 </script>
+<script>
+  (function () {
+    function runBanafshaAutoGuard() {
+      if (!window.BanafshaEngine) return;
+
+      // Bersihkan otomatis soal suara / opsi ngaco pada tampilan lembar cetak yang sedang muncul
+      const targets = document.querySelectorAll(
+        "#printArea, #printableArea, #lembarCetak, #cetakArea, .print-container, .lembar-cetak, main, .main-content"
+      );
+      targets.forEach((el) => {
+        const text = (el.innerText || "").trim();
+        if (/LEMBAR LATIHAN MANDIRI|Generator Lembar Cetak/i.test(text) && el.id !== "app" && el.tagName !== "BODY") {
+          window.BanafshaEngine.sanitizePrintContainer("#" + el.id || "main");
+        }
+      });
+    }
+
+    // Jalankan pembersih setiap kali ada klik tombol / perpindahan menu / pencetakan
+    document.addEventListener("click", () => {
+      setTimeout(runBanafshaAutoGuard, 150);
+    });
+
+    window.addEventListener("beforeprint", () => {
+      runBanafshaAutoGuard();
+    });
+
+    const observer = new MutationObserver(() => {
+      runBanafshaAutoGuard();
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+  })();
+</script>
 </body>
 </html>
