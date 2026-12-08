@@ -773,7 +773,10 @@ const CLEAN_SEED_QUESTIONS = [
 ];
 
 function isAmbiguousQuestion(q) {
-  const p = String(q.prompt || '').trim();
+  if (window.BanafshaEngine && typeof window.BanafshaEngine.isPlaceholderOrAmbiguous === "function") {
+    if (window.BanafshaEngine.isPlaceholderOrAmbiguous(q)) return true;
+  }
+  const p = String((q && q.prompt) || '').trim();
   if (!p || p.length < 10) return true;
   if (/\[DIAGRAM\]/i.test(p)) return true;
   if (/—y|—e\s*v|"Ment"|E a\s+___/i.test(p)) return true;
@@ -1311,81 +1314,114 @@ function generateUnifiedQuestions() {
   const target = parseInt(document.getElementById('genTargetCount').value) || 24;
   const raw = document.getElementById('genMaterialText').value.trim();
 
-  const lines = raw.split(/\n+/).map(l => l.trim()).filter(l => l.length >= 4);
+  const lines = raw
+    .split(/\n+/)
+    .map(l => l.replace(/^[\s•\-*\d.)]+/, '').trim())
+    .filter(l => l.length >= 4 && !/^kosakata\s+.+?\s+bagian\s+\d+$/i.test(l));
+
   if (!lines.length && !queuedPhotos.length) {
     return alert('Unggah foto/PDF/TXT/CSV atau ketik ringkasan materi terlebih dahulu.');
   }
+  if (!lines.length && queuedPhotos.length) {
+    return alert('Foto sudah terunggah. Klik "Proses OCR Semua Foto Terunggah" atau ketik ringkasan materi terlebih dahulu agar soal tidak bersifat tebakan/kosong.');
+  }
 
-  const matchedSkill = state.skills.find(s => s.subject === subject)?.skill_id || 'IND-01';
-  const svgKeys = Object.keys(VISUAL_SVGS);
+  let matchedSkillObj = state.skills.find(
+    sk => sk.subject === subject && sk.name.toLowerCase().includes(chapter.toLowerCase())
+  );
+  if (!matchedSkillObj && chapter && chapter !== 'Materi Bab Baru') {
+    const newSkillId = `${subject.slice(0, 3).toUpperCase()}-BAB-${state.skills.length + 1}`;
+    matchedSkillObj = {
+      skill_id: newSkillId,
+      subject,
+      domain: chapter,
+      name: `${chapter} (${subject})`
+    };
+    state.skills.push(matchedSkillObj);
+    localStorage.setItem('bsc_skills_v7', JSON.stringify(state.skills));
+  }
+  const matchedSkill =
+    (matchedSkillObj && matchedSkillObj.skill_id) ||
+    (state.skills.find(sk => sk.subject === subject) && state.skills.find(sk => sk.subject === subject).skill_id) ||
+    'IND-01';
+
   const created = [];
-
   for (let i = 0; i < target; i++) {
-    const line = lines.length ? lines[i % lines.length] : `Kosakata ${subject} bagian ${i + 1}`;
+    const line = lines[i % lines.length];
     const pairMatch = line.match(/^(.+?)\s*(?:artinya|=|:|-)\s*(.+)$/i);
     const leftTerm = pairMatch ? pairMatch[1].trim() : line;
     const rightTerm = pairMatch ? pairMatch[2].trim() : 'Benar';
 
-    const modality = i % 3;
+    const visualImg = (queuedPhotos.length && i % 3 === 1) ? queuedPhotos[i % queuedPhotos.length].dataUrl : null;
     let prompt = '';
     let answer = '';
     let options = [];
-    let audio = null;
-    let visualSvg = null;
-    let visualImg = null;
 
-    if (modality === 1) {
-      if (queuedPhotos.length) {
-        visualImg = queuedPhotos[i % queuedPhotos.length].dataUrl;
-      } else {
-        visualSvg = VISUAL_SVGS[svgKeys[i % svgKeys.length]];
-      }
-      prompt = `[${chapter}] Perhatikan gambar berikut dan pilih jawaban yang tepat untuk "${leftTerm}":`;
+    if (pairMatch) {
+      const distractors = Array.from(new Set(
+        lines
+          .map(x => {
+            const m = x.match(/^(.+?)\s*(?:artinya|=|:|-)\s*(.+)$/i);
+            return m ? m[2].trim() : null;
+          })
+          .filter(val => val && val.toLowerCase() !== rightTerm.toLowerCase())
+      )).slice(0, 3);
+
+      prompt = visualImg
+        ? `[${chapter}] Perhatikan gambar terkait "${leftTerm}" dan tentukan arti/pasangan yang tepat:`
+        : `[${chapter}] Apa arti atau pasangan yang tepat dari "${leftTerm}"?`;
       answer = rightTerm;
-      options = Array.from(new Set([rightTerm, 'Pilihan lain A', 'Pilihan lain B', 'Pilihan lain C']));
-    } else if (modality === 2 || subject === 'English') {
-      audio = leftTerm;
-      prompt = `[${chapter}] Dengarkan pelafalan suara berikut lalu pilih jawaban yang sesuai:`;
-      answer = rightTerm;
-      options = Array.from(new Set([rightTerm, 'Arti A', 'Arti B', 'Arti C']));
+      options = distractors.length >= 1 ? Array.from(new Set([rightTerm, ...distractors])) : [];
     } else {
-      if (pairMatch) {
-        prompt = `[${chapter}] Apa arti atau pasangan yang tepat dari "${leftTerm}"?`;
-        answer = rightTerm;
-        options = Array.from(new Set([rightTerm, 'Jawaban alternatif 1', 'Jawaban alternatif 2', 'Jawaban alternatif 3']));
-      } else {
-        prompt = `[${chapter}] Benar atau Salah pernyataan berikut: "${line}"?`;
-        answer = 'Benar';
-        options = ['Benar', 'Salah'];
-      }
+      const isTrueStatement = !/\b(bukan|salah|tidak pernah|keliru)\b/i.test(line);
+      prompt = visualImg
+        ? `[${chapter}] Perhatikan gambar dan periksa pernyataan berikut: "${line}"`
+        : `[${chapter}] Benar atau Salah pernyataan berikut: "${line}"?`;
+      answer = isTrueStatement ? 'Benar' : 'Salah';
+      options = ['Benar', 'Salah'];
     }
 
     created.push({
       id: `UNI-${Date.now()}-${i}`,
       skill_id: matchedSkill,
       subject,
-      q_type: options.length === 2 ? 'TF' : 'MCQ',
+      chapter_label: chapter,
+      modality: visualImg ? 'image_assisted' : 'text_only',
+      q_type: options.length === 2 ? 'TF' : (options.length >= 3 ? 'MCQ' : 'SA'),
       difficulty: i % 4 === 0 ? 'HOTS' : (i % 2 === 0 ? 'Sedang' : 'Mudah'),
       prompt,
-      audio,
-      visualSvg,
+      audio: null,
+      visualSvg: null,
       visualImg,
       options,
       answer,
-      explain: `Berdasarkan materi "${chapter}", jawaban yang benar adalah "${answer}".`
+      explain: `Berdasarkan materi "${chapter}" (${line}), jawaban yang tepat adalah "${answer}".`,
+      is_print_ready: true
     });
   }
 
-  state.questions = [...created, ...state.questions];
+  const validCreated = created.filter(q => !isAmbiguousQuestion(q));
+  state.questions = [...validCreated, ...state.questions];
   localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions));
   refreshAllUI();
-  document.getElementById('genResultMsg').textContent = `✅ Berhasil membuat ${created.length} soal terpadu (teks, gambar & suara) untuk ${subject} (${chapter})!`;
+  document.getElementById('genResultMsg').textContent = `✅ Berhasil membuat ${validCreated.length} soal bersih berbasis materi untuk ${subject} (${chapter})!`;
 }
 
 function renderPrintableSheet() {
   const sub = document.getElementById('printSubject').value;
   const cnt = parseInt(document.getElementById('printCount').value) || 10;
-  const pool = shuffle(state.questions.filter(q => !isAmbiguousQuestion(q) && (sub === 'ALL' || q.subject === sub))).slice(0, cnt);
+  const baseFiltered = state.questions.filter(q =>
+    !isAmbiguousQuestion(q) &&
+    !q.audio &&
+    q.modality !== 'audio_interactive' &&
+    q.is_print_ready !== false &&
+    !/dengarkan pelafalan suara|dengarkan pengucapan|putar suara|audio/i.test(q.prompt || '') &&
+    (sub === 'ALL' || q.subject === sub)
+  );
+  const printableList = (window.BanafshaEngine && typeof window.BanafshaEngine.getPrintableQuestions === "function")
+    ? window.BanafshaEngine.getPrintableQuestions(baseFiltered)
+    : baseFiltered;
+  const pool = shuffle(printableList).slice(0, cnt);
   document.getElementById('printQuestionsList').innerHTML = pool.map((q, idx) => `
     <div style="margin-bottom:16px;page-break-inside:avoid;">
       <strong>${idx + 1}. ${q.prompt}</strong>
