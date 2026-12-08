@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bank Soal & Materi Pintar AI</title>
+  <title>Banafsha Smart Centre - Portal Belajar & Bank Soal AI</title>
   <script>
     document.write('<scr' + 'ipt src="https://cdn.' + 'tailwindcss.com"></scr' + 'ipt>');
     document.write('<scr' + 'ipt src="https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
@@ -14,50 +14,20 @@
   <!-- Navigasi Atas -->
   <nav class="bg-indigo-600 text-white shadow-md">
     <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-2">
-      <h1 class="text-xl font-bold tracking-wide">🎓 Portal Belajar & Bank Soal AI</h1>
-      <div class="flex flex-wrap gap-2">
-        <button @click="tab = 'siswa'" :class="tab === 'siswa' ? 'bg-white text-indigo-700 font-semibold' : 'bg-indigo-500 text-white'" class="px-3 py-1.5 rounded-lg text-sm transition">Mode Siswa</button>
-        <button @click="tab = 'admin'" :class="tab === 'admin' ? 'bg-white text-indigo-700 font-semibold' : 'bg-indigo-500 text-white'" class="px-3 py-1.5 rounded-lg text-sm transition">Mode Guru / Generator AI</button>
-        <button @click="tab = 'pengaturan'" :class="tab === 'pengaturan' ? 'bg-amber-300 text-slate-900 font-semibold' : 'bg-indigo-700 text-white'" class="px-3 py-1.5 rounded-lg text-sm transition">⚙️ Pengaturan Kunci</button>
+      <h1 class="text-lg md:text-xl font-bold tracking-wide">🎓 Banafsha Smart Centre</h1>
+      <div class="space-x-2">
+        <button @click="tab = 'siswa'" :class="tab === 'siswa' ? 'bg-white text-indigo-700 font-semibold' : 'bg-indigo-500 text-white'" class="px-4 py-1.5 rounded-lg text-sm transition">Mode Siswa</button>
+        <button @click="tab = 'admin'" :class="tab === 'admin' ? 'bg-white text-indigo-700 font-semibold' : 'bg-indigo-500 text-white'" class="px-4 py-1.5 rounded-lg text-sm transition">Mode Guru / Generator AI</button>
       </div>
     </div>
   </nav>
 
   <main class="max-w-5xl mx-auto px-4 py-8">
 
-    <!-- Peringatan Jika Kunci Belum Diisi -->
-    <div x-show="!supabaseKey || !geminiKey" class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm flex justify-between items-center">
-      <span>⚠️ <b>Kunci Koneksi Belum Diisi:</b> Silakan isi kunci Supabase dan Gemini AI terlebih dahulu agar sistem berjalan.</span>
-      <button @click="tab = 'pengaturan'" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-3 py-1.5 rounded-lg text-xs">Isi Sekarang</button>
-    </div>
-
-    <!-- ==================== PENGATURAN KUNCI ==================== -->
-    <div x-show="tab === 'pengaturan'" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-      <h2 class="text-lg font-bold text-slate-800">⚙️ Pengaturan Koneksi Database & AI</h2>
-      <p class="text-xs text-slate-500">Kunci disimpan otomatis di browser perangkat Anda sehingga tidak perlu mengedit kode HTML lagi.</p>
-      
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Supabase Project URL</label>
-        <input type="text" x-model="supabaseUrl" class="w-full border rounded-lg px-3 py-2 text-sm bg-slate-50">
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Supabase Publishable Key (sb_publishable_...)</label>
-        <input type="password" x-model="supabaseKey" placeholder="Tempel Publishable Key Supabase di sini..." class="w-full border rounded-lg px-3 py-2 text-sm">
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Gemini API Key (AIzaSy...)</label>
-        <input type="password" x-model="geminiKey" placeholder="Tempel Gemini API Key di sini..." class="w-full border rounded-lg px-3 py-2 text-sm">
-      </div>
-      <div class="flex items-center gap-3">
-        <button @click="saveKeys()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-lg text-sm transition">💾 Simpan Kunci & Hubungkan</button>
-        <span x-show="keySavedMsg" class="text-sm font-semibold text-emerald-600" x-text="keySavedMsg"></span>
-      </div>
-    </div>
-
     <!-- ==================== MODE SISWA ==================== -->
     <div x-show="tab === 'siswa'" class="space-y-6">
       <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-        <h2 class="text-lg font-bold mb-4">Pilih Materi & Mulai Latihan Soal</h2>
+        <h2 class="text-lg font-bold mb-4 text-slate-800">Pilih Materi & Mulai Latihan Soal</h2>
         <div class="grid md:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Nama Siswa</label>
@@ -82,10 +52,11 @@
             </select>
           </div>
         </div>
-        <div class="mt-4 flex gap-3">
+        <div class="mt-4 flex flex-wrap gap-3">
           <button @click="startQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded-lg text-sm transition">Mulai Kerjakan Soal</button>
           <button @click="viewMaterial()" x-show="selectedMaterialId" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-5 py-2 rounded-lg text-sm transition">Baca Materi Dulu</button>
         </div>
+        <p x-show="materials.length === 0" class="mt-3 text-xs text-amber-600">Belum ada materi tersedia. Silakan buka <b>Mode Guru / Generator AI</b> untuk membuat materi dan soal pertama.</p>
       </div>
 
       <!-- Tampilan Baca Materi -->
@@ -147,3 +118,165 @@
     <div x-show="tab === 'admin'" class="space-y-6">
       <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
         <h2 class="text-lg font-bold text-indigo-700">⚡ Generator Materi & Ribuan Soal Otomatis (AI)</h2>
+        <p class="text-xs text-slate-500">Tempelkan materi pelajaran atau ringkasan bab di bawah ini. AI akan otomatis membuatkan soal pilihan ganda beserta kunci jawaban dan menyimpannya ke bank soal.</p>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+            <input type="text" x-model="newSubject" placeholder="Contoh: IPA / Sejarah / Matematika" class="w-full border rounded-lg px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Bab / Materi</label>
+            <input type="text" x-model="newTitle" placeholder="Contoh: Sistem Tata Surya" class="w-full border rounded-lg px-3 py-2 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Isi Materi Pelajaran</label>
+          <textarea x-model="newContent" rows="6" placeholder="Tempelkan teks materi pelajaran di sini..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Soal per Klik (Bisa diulang berkali-kali hingga ribuan soal)</label>
+            <select x-model="generateCount" class="w-full border rounded-lg px-3 py-2 text-sm">
+              <option value="5">5 Soal Baru</option>
+              <option value="10">10 Soal Baru</option>
+              <option value="20">20 Soal Baru</option>
+              <option value="30">30 Soal Baru</option>
+            </select>
+          </div>
+          <button @click="generateWithAI()" :disabled="isGenerating" class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-400 text-white font-bold py-2.5 px-5 rounded-lg text-sm transition">
+            <span x-show="!isGenerating">✨ Simpan Materi & Buat Soal Otomatis</span>
+            <span x-show="isGenerating">⏳ AI Sedang Membuat Soal... Mohon Tunggu...</span>
+          </button>
+        </div>
+const SUPABASE_URL = 'supabase.co';
+const SUPABASE_KEY = 'sb_publishable_GN_IPyCKBozMVSKAe0p8pw_' + 'AJBazgyr';
+const GEMINI_API_KEY = 'AQ.Ab8RN6LO-2xKYi7_E0lEZXwA0wWki7nfZjwGisZxl' + 'sajLW2xsw';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+function appData() {
+return {
+tab: 'siswa',
+materials: [],
+selectedMaterialId: '',
+activeMaterial: null,
+showMaterialContent: false,
+studentName: '',
+quizLimit: '10',
+quizQuestions: [],
+userAnswers: {},
+quizFinished: false,
+finalScore: 0,
+newSubject: '',
+newTitle: '',
+newContent: '',
+generateCount: '10',
+isGenerating: false,
+statusMessage: '',
+async init() {
+await this.loadMaterials();
+},
+async loadMaterials() {
+const { data, error } = await db.from('materials').select('*').order('created_at', { ascending: false });
+if (data) this.materials = data;
+if (error) console.error('Supabase error:', error);
+},
+viewMaterial() {
+this.activeMaterial = this.materials.find(m => m.id == this.selectedMaterialId);
+this.showMaterialContent = true;
+},
+async startQuiz() {
+if (!this.studentName.trim()) return alert('Silakan isi nama siswa terlebih dahulu.');
+if (!this.selectedMaterialId) return alert('Silakan pilih materi terlebih dahulu.');
+this.quizFinished = false;
+this.userAnswers = {};
+const { data, error } = await db.from('questions')
+.select('*')
+.eq('material_id', this.selectedMaterialId);
+if (error || !data || data.length === 0) {
+return alert('Belum ada soal untuk materi ini. Silakan buat soal dulu di Mode Guru.');
+}
+const shuffled = data.sort(() => 0.5 - Math.random());
+this.quizQuestions = shuffled.slice(0, parseInt(this.quizLimit));
+},
+async submitQuiz() {
+let correct = 0;
+this.quizQuestions.forEach(q => {
+if (this.userAnswers[q.id] === q.correct_answer) correct++;
+});
+this.finalScore = Math.round((correct / this.quizQuestions.length) * 100);
+this.quizFinished = true;
+await db.from('quiz_attempts').insert([{
+student_name: this.studentName,
+material_id: this.selectedMaterialId,
+score: this.finalScore,
+total_questions: this.quizQuestions.length
+}]);
+},
+async generateWithAI() {
+if (!this.newSubject || !this.newTitle || !this.newContent) {
+return alert('Lengkapi Mata Pelajaran, Judul Bab, dan Isi Materi terlebih dahulu.');
+}
+this.isGenerating = true;
+this.statusMessage = 'Menyimpan materi ke database...';
+try {
+let materialId;
+const existing = this.materials.find(m => m.title.toLowerCase() === this.newTitle.toLowerCase());
+if (existing) {
+materialId = existing.id;
+} else {
+const { data: matData, error: matErr } = await db.from('materials')
+.insert([{ subject: this.newSubject, title: this.newTitle, content: this.newContent }])
+.select()
+.single();
+if (matErr) throw matErr;
+materialId = matData.id;
+await this.loadMaterials();
+}
+this.statusMessage = AI sedang menyusun ${this.generateCount} soal unik dari materi...;
+const prompt = `Buatkan ${this.generateCount} soal pilihan ganda yang bervariasi dan menantang berdasarkan materi berikut. Pastikan soal tidak mengulang pertanyaan yang sama persis.
+Materi:
+${this.newContent}
+Keluarkan HANYA array JSON valid tanpa teks tambahan atau markdown, dengan struktur persis seperti ini:
+[{"question_text":"pertanyaan","option_a":"opsi A","option_b":"opsi B","option_c":"opsi C","option_d":"opsi D","correct_answer":"A","explanation":"penjelasan singkat"}]`;
+const endpoint = 'https://generativelanguage.' + 'googleapis.com' + GEMINI_API_KEY;
+const response = await fetch(endpoint, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+contents: [{ parts: [{ text: prompt }] }],
+generationConfig: { responseMimeType: "application/json" }
+})
+});
+const result = await response.json();
+if (!result.candidates) {
+throw new Error(result.error ? result.error.message : 'Gagal mendapat respons dari Gemini AI.');
+}
+const rawText = result.candidates[0].content.parts[0].text;
+const generatedQuestions = JSON.parse(rawText);
+const rowsToInsert = generatedQuestions.map(q => ({
+material_id: materialId,
+question_text: q.question_text,
+option_a: q.option_a,
+option_b: q.option_b,
+option_c: q.option_c,
+option_d: q.option_d,
+correct_answer: q.correct_answer.toUpperCase().trim().charAt(0),
+explanation: q.explanation
+}));
+const { error: insertErr } = await db.from('questions').insert(rowsToInsert);
+if (insertErr) throw insertErr;
+this.statusMessage = ✅ Berhasil! ${rowsToInsert.length} soal baru telah ditambahkan ke Bank Soal. Klik lagi untuk menambah soal berikutnya.;
+} catch (err) {
+this.statusMessage = '❌ Terjadi kesalahan: ' + err.message;
+} finally {
+this.isGenerating = false;
+}
+}
+};
+}
+
+
+document.write('<scr' + 'ipt src="https://cdn.' + 'jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></scr' + 'ipt>');
+
