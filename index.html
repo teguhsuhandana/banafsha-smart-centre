@@ -154,129 +154,154 @@
 
 const SUPABASE_URL = 'https://' + 'vawipiicjikoegocezjl' + '.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_GN_IPyCKBozMVSKAe0p8pw_' + 'AJBazgyr';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-function appData() {
-return {
-tab: 'siswa',
-geminiKey: localStorage.getItem('bsc_gemini_key') || '',
-materials: [],
-selectedMaterialId: '',
-activeMaterial: null,
-showMaterialContent: false,
-studentName: '',
-quizLimit: '10',
-quizQuestions: [],
-userAnswers: {},
-quizFinished: false,
-finalScore: 0,
-newSubject: '',
-newTitle: '',
-newContent: '',
-generateCount: '10',
-isGenerating: false,
-statusMessage: '',
-async init() {
-await this.loadMaterials();
-},
-async loadMaterials() {
-const { data } = await db.from('materials').select('*').order('created_at', { ascending: false });
-if (data) this.materials = data;
-},
-viewMaterial() {
-this.activeMaterial = this.materials.find(m => m.id == this.selectedMaterialId);
-this.showMaterialContent = true;
-},
-async startQuiz() {
-if (!this.studentName.trim()) return alert('Silakan isi nama siswa terlebih dahulu.');
-if (!this.selectedMaterialId) return alert('Silakan pilih materi terlebih dahulu.');
-this.quizFinished = false;
-this.userAnswers = {};
-const { data, error } = await db.from('questions')
-.select('*')
-.eq('material_id', this.selectedMaterialId);
-if (error || !data || data.length === 0) {
-return alert('Belum ada soal untuk materi ini. Silakan buat soal dulu di Mode Guru.');
-}
-const shuffled = data.sort(() => 0.5 - Math.random());
-this.quizQuestions = shuffled.slice(0, parseInt(this.quizLimit));
-},
-async submitQuiz() {
-let correct = 0;
-this.quizQuestions.forEach(q => {
-if (this.userAnswers[q.id] === q.correct_answer) correct++;
-});
-this.finalScore = Math.round((correct / this.quizQuestions.length) * 100);
-this.quizFinished = true;
-await db.from('quiz_attempts').insert([{
-student_name: this.studentName,
-material_id: this.selectedMaterialId,
-score: this.finalScore,
-total_questions: this.quizQuestions.length
-}]);
-},
-async generateWithAI() {
-const cleanKey = this.geminiKey.trim();
-if (!cleanKey) return alert('Tempelkan Gemini API Key baru Anda di kotak kuning di atas terlebih dahulu.');
-if (!this.newSubject || !this.newTitle || !this.newContent) {
-return alert('Lengkapi Mata Pelajaran, Judul Bab, dan Isi Materi terlebih dahulu.');
-}
-this.isGenerating = true;
-this.statusMessage = 'Menyimpan materi ke database...';
-try {
-let materialId;
-const existing = this.materials.find(m => m.title.toLowerCase() === this.newTitle.toLowerCase());
-if (existing) {
-materialId = existing.id;
-} else {
-const { data: matData, error: matErr } = await db.from('materials')
-.insert([{ subject: this.newSubject, title: this.newTitle, content: this.newContent }])
-.select()
-.single();
-if (matErr) throw matErr;
-materialId = matData.id;
-await this.loadMaterials();
-}
-this.statusMessage = AI sedang menyusun ${this.generateCount} soal unik dari materi...;
-const prompt = Buatkan ${this.generateCount} soal pilihan ganda yang bervariasi dan sesuai tingkat kesulitan materi berikut. Pastikan soal tidak mengulang pertanyaan yang sama persis.\nMateri:\n${this.newContent}\n\nKeluarkan HANYA array JSON valid tanpa teks tambahan atau markdown, dengan struktur persis seperti ini:\n[{"question_text":"pertanyaan","option_a":"opsi A","option_b":"opsi B","option_c":"opsi C","option_d":"opsi D","correct_answer":"A","explanation":"penjelasan singkat"}];
-const endpoint = 'https://generativelanguage.' + 'googleapis.com' + '/v1beta/models/' + 'gemini-3.6-flash:generateContent';
-const response = await fetch(endpoint, {
-method: 'POST',
-headers: {
-'Content-Type': 'application/json',
-'x-goog-api-key': cleanKey
-},
-body: JSON.stringify({
-contents: [{ parts: [{ text: prompt }] }],
-generationConfig: { responseMimeType: "application/json" }
-})
-});
-const result = await response.json();
-if (!result.candidates) {
-throw new Error(result.error ? result.error.message : 'Gagal mendapat respons dari Gemini AI.');
-}
-const rawText = result.candidates[0].content.parts[0].text;
-const generatedQuestions = JSON.parse(rawText);
-const rowsToInsert = generatedQuestions.map(q => ({
-material_id: materialId,
-question_text: q.question_text,
-option_a: q.option_a,
-option_b: q.option_b,
-option_c: q.option_c,
-option_d: q.option_d,
-correct_answer: q.correct_answer.toUpperCase().trim().charAt(0),
-explanation: q.explanation
-}));
-const { error: insertErr } = await db.from('questions').insert(rowsToInsert);
-if (insertErr) throw insertErr;
-this.statusMessage = ✅ Berhasil! ${rowsToInsert.length} soal baru telah ditambahkan ke Bank Soal.;
-} catch (err) {
-this.statusMessage = '❌ Terjadi kesalahan: ' + err.message;
-} finally {
-this.isGenerating = false;
-}
-}
-};
-}
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    function appData() {
+      return {
+        tab: 'siswa',
+        geminiKey: '',
+        materials: [],
+        selectedMaterialId: '',
+        activeMaterial: null,
+        showMaterialContent: false,
+        studentName: '',
+        quizLimit: '10',
+        quizQuestions: [],
+        userAnswers: {},
+        quizFinished: false,
+        finalScore: 0,
+        newSubject: '',
+        newTitle: '',
+        newContent: '',
+        generateCount: '10',
+        isGenerating: false,
+        statusMessage: '',
 
-document.write('<scr' + 'ipt src="https://cdn.' + 'jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></scr' + 'ipt>');
+        async init() {
+          await this.loadMaterials();
+        },
+
+        async loadMaterials() {
+          const { data } = await db.from('materials').select('*').order('created_at', { ascending: false });
+          if (data) this.materials = data;
+        },
+
+        viewMaterial() {
+          this.activeMaterial = this.materials.find(m => m.id == this.selectedMaterialId);
+          this.showMaterialContent = true;
+        },
+
+        async startQuiz() {
+          if (!this.studentName.trim()) return alert('Silakan isi nama siswa terlebih dahulu.');
+          if (!this.selectedMaterialId) return alert('Silakan pilih materi terlebih dahulu.');
+
+          this.quizFinished = false;
+          this.userAnswers = {};
+
+          const { data, error } = await db.from('questions')
+            .select('*')
+            .eq('material_id', this.selectedMaterialId);
+
+          if (error || !data || data.length === 0) {
+            return alert('Belum ada soal untuk materi ini. Tambahkan soal dulu di Mode Guru.');
+          }
+
+          const shuffled = data.sort(() => 0.5 - Math.random());
+          this.quizQuestions = shuffled.slice(0, parseInt(this.quizLimit));
+        },
+
+        async submitQuiz() {
+          let correct = 0;
+          this.quizQuestions.forEach(q => {
+            if (this.userAnswers[q.id] === q.correct_answer) correct++;
+          });
+          this.finalScore = Math.round((correct / this.quizQuestions.length) * 100);
+          this.quizFinished = true;
+
+          await db.from('quiz_attempts').insert([{
+            student_name: this.studentName,
+            material_id: this.selectedMaterialId,
+            score: this.finalScore,
+            total_questions: this.quizQuestions.length
+          }]);
+        },
+
+        async generateWithAI() {
+          if (!this.newSubject || !this.newTitle || !this.newContent) {
+            return alert('Lengkapi Mata Pelajaran, Judul Bab, dan Isi Soal/Materi terlebih dahulu.');
+          }
+
+          this.isGenerating = true;
+          this.statusMessage = 'Menyimpan ke database...';
+
+          try {
+            let materialId;
+            const existing = this.materials.find(m => m.title.toLowerCase() === this.newTitle.toLowerCase());
+            if (existing) {
+              materialId = existing.id;
+            } else {
+              const { data: matData, error: matErr } = await db.from('materials')
+                .insert([{ subject: this.newSubject, title: this.newTitle, content: this.newContent }])
+                .select()
+                .single();
+              if (matErr) throw matErr;
+              materialId = matData.id;
+              await this.loadMaterials();
+            }
+
+            let parsedQuestions = [];
+            try {
+              parsedQuestions = JSON.parse(this.newContent);
+            } catch (e) {
+              const lines = this.newContent.split('\n').filter(l => l.trim().length > 0);
+              parsedQuestions = lines.map(line => {
+                const parts = line.split('|').map(p => p.trim());
+                if (parts.length >= 6) {
+                  return {
+                    question_text: parts[0],
+                    option_a: parts[1],
+                    option_b: parts[2],
+                    option_c: parts[3],
+                    option_d: parts[4],
+                    correct_answer: parts[5].toUpperCase().charAt(0),
+                    explanation: parts[6] || 'Sesuai materi pelajaran.'
+                  };
+                }
+                return null;
+              }).filter(Boolean);
+            }
+
+            if (parsedQuestions.length === 0) {
+              throw new Error('Gunakan format per baris: Pertanyaan | Opsi A | Opsi B | Opsi C | Opsi D | Kunci (A/B/C/D) | Pembahasan');
+            }
+
+            const rowsToInsert = parsedQuestions.map(q => ({
+              material_id: materialId,
+              question_text: q.question_text,
+              option_a: q.option_a,
+              option_b: q.option_b,
+              option_c: q.option_c,
+              option_d: q.option_d,
+              correct_answer: q.correct_answer.toUpperCase().trim().charAt(0),
+              explanation: q.explanation || ''
+            }));
+
+            const { error: insertErr } = await db.from('questions').insert(rowsToInsert);
+            if (insertErr) throw insertErr;
+
+            this.statusMessage = `✅ Berhasil! ${rowsToInsert.length} soal langsung masuk ke Bank Soal.`;
+          } catch (err) {
+            this.statusMessage = '❌ ' + err.message;
+          } finally {
+            this.isGenerating = false;
+          }
+        }
+      };
+    }
+  </script>
+  <script>
+    document.write('<scr' + 'ipt src="https://cdn.' + 'jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></scr' + 'ipt>');
+  </script>
+</body>
+</html>
+
