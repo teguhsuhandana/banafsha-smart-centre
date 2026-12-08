@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BANAFSHA — Learning Workspace Kelas 2 SD</title>
+  <title>BANAFSHA — Learning Workspace Kelas 2 SD (AI Fixed)</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -483,8 +483,8 @@
 
       <section id="view-generator" class="hidden">
         <div class="card">
-          <h2>Generator Materi & Soal Terpadu (Multi-Foto, PDF, TXT & CSV)</h2>
-          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Unggah beberapa foto sekaligus, file <strong>PDF</strong>, <strong>TXT</strong>, atau <strong>CSV</strong>. Generator otomatis meracik campuran soal teks, ilustrasi gambar, dan pelafalan audio ke dalam latihan interaktif.</p>
+          <h2>Generator Materi & Soal Terpadu (Gemini AI + Mode Lokal)</h2>
+          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Unggah foto, PDF, TXT, CSV, atau ketik materi. Soal dibuat dengan Gemini AI jika tersedia, lalu otomatis memakai generator lokal saat AI tidak dapat digunakan.</p>
 
           <div class="form-grid mt-4">
             <div>
@@ -525,7 +525,7 @@
           </div>
 
           <div class="mt-3" style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="generateUnifiedQuestions()">✨ Buat Soal Terpadu (Teks, Gambar & Suara)</button>
+            <button class="btn btn-primary" onclick="generateUnifiedQuestions()">✨ Buat Soal (Gemini AI / Lokal Cerdas)</button>
             <button class="btn btn-success" onclick="downloadMaterialTxt()">📄 Simpan Materi ke .TXT</button>
             <button class="btn btn-outline" onclick="downloadQuestionsCsv()">📊 Simpan Soal ke .CSV</button>
           </div>
@@ -682,14 +682,23 @@
             </div>
             <div>
               <label>Supabase Anon / Publishable Key</label>
-              <input type="password" id="cfgSupaKey" placeholder="Tempel API key anon / publishable di sini" />
+              <input type="password" id="cfgSupaKey" autocomplete="off" placeholder="Tempel API key anon / publishable di sini" />
+            </div>
+            <div>
+              <label>Gemini API Key (disimpan di browser ini)</label>
+              <input type="password" id="cfgGeminiKey" autocomplete="off" placeholder="Tempel Gemini API Key dari Google AI Studio" />
+              <small style="display:block;color:var(--muted);margin-top:6px;">Kunci disimpan di localStorage browser. Jangan gunakan cara ini untuk aplikasi publik atau perangkat bersama.</small>
             </div>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="saveSupabaseConfig()">Simpan & Hubungkan Cloud</button>
+            <button class="btn btn-primary" onclick="saveSupabaseConfig()">Simpan Pengaturan</button>
+            <button class="btn btn-outline" onclick="testGeminiConnection()">🧪 Tes Gemini</button>
+            <button class="btn btn-outline" onclick="toggleGeminiKeyVisibility()">👁 Tampilkan / Sembunyikan Key</button>
+            <button class="btn btn-danger" onclick="clearGeminiKey()">Hapus Gemini Key</button>
             <button class="btn btn-success" onclick="syncAllToSupabase()">☁️ Upload Semua Soal ke Supabase Sekarang</button>
           </div>
-          <div id="supaTestMsg" class="mt-3" style="font-size:13.5px;font-weight:700;white-space:pre-line;"></div>
+          <div id="geminiStatusMsg" class="mt-3" style="font-size:13.5px;font-weight:700;white-space:pre-line;"></div>
+          <div id="supaTestMsg" class="mt-2" style="font-size:13.5px;font-weight:700;white-space:pre-line;"></div>
         </div>
       </section>
 
@@ -834,6 +843,12 @@ const PRINTABLE_EXTRA_QUESTIONS = [
     explain: 'Irama adalah gerak atau bunyi teratur yang mengalir dalam musik.', is_print_ready: true
   }
 ];
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+}
+
 function isAmbiguousQuestion(q) {
   if (window.BanafshaEngine && typeof window.BanafshaEngine.isPlaceholderOrAmbiguous === "function") {
     if (window.BanafshaEngine.isPlaceholderOrAmbiguous(q)) return true;
@@ -897,6 +912,7 @@ let state = {
   theme: localStorage.getItem('bsc_theme_v7') || 'classic',
   supaUrl: localStorage.getItem('bsc_supa_url') || 'https://vawipiicjikoegocezjl.supabase.co',
   supaKey: localStorage.getItem('bsc_supa_key') || '',
+  geminiKey: localStorage.getItem('bsc_gemini_key') || '',
   supaOnline: false
 };
 
@@ -922,6 +938,8 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('cfgSupaUrl').value = state.supaUrl;
   document.getElementById('cfgSupaKey').value = state.supaKey;
+  document.getElementById('cfgGeminiKey').value = state.geminiKey;
+  updateGeminiStatus(state.geminiKey ? 'API Key tersimpan di browser ini. Belum diuji.' : 'API Key belum diatur. Generator Lokal tetap tersedia.');
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1195,12 +1213,79 @@ async function checkAndPullSupabase(customMsgTargetId = 'supaTestMsg') {
 }
 
 async function saveSupabaseConfig() {
-  state.supaUrl = document.getElementById('cfgSupaUrl').value.trim();
-  state.supaKey = document.getElementById('cfgSupaKey').value.trim();
-  localStorage.setItem('bsc_supa_url', state.supaUrl);
-  localStorage.setItem('bsc_supa_key', state.supaKey);
-  document.getElementById('supaTestMsg').textContent = '⏳ Menguji koneksi ke Supabase...';
-  await checkAndPullSupabase('supaTestMsg');
+  state.supaUrl = (document.getElementById('cfgSupaUrl')?.value || '').trim();
+  state.supaKey = (document.getElementById('cfgSupaKey')?.value || '').trim();
+  state.geminiKey = (document.getElementById('cfgGeminiKey')?.value || '').trim();
+
+  try {
+    localStorage.setItem('bsc_supa_url', state.supaUrl);
+    localStorage.setItem('bsc_supa_key', state.supaKey);
+    if (state.geminiKey) localStorage.setItem('bsc_gemini_key', state.geminiKey);
+    else localStorage.removeItem('bsc_gemini_key');
+  } catch (err) {
+    updateGeminiStatus('Gagal menyimpan pengaturan di browser: ' + err.message, true);
+    return;
+  }
+
+  updateGeminiStatus(state.geminiKey
+    ? 'API Key Gemini tersimpan. Jalankan Tes Gemini untuk memeriksa koneksi.'
+    : 'API Key Gemini kosong. Generator Lokal Cerdas akan digunakan.');
+
+  const msg = document.getElementById('supaTestMsg');
+  if (!state.supaUrl || !state.supaKey) {
+    if (msg) msg.textContent = 'ℹ️ Pengaturan Gemini tersimpan. Supabase belum diisi; fitur lokal tetap dapat digunakan.';
+    return;
+  }
+  if (msg) msg.textContent = '⏳ Menguji koneksi Supabase...';
+  const ok = await checkAndPullSupabase('supaTestMsg');
+  if (!ok && msg) msg.textContent += '\nPengaturan Gemini tetap tersimpan secara lokal.';
+}
+
+function updateGeminiStatus(message, isError = false) {
+  const el = document.getElementById('geminiStatusMsg');
+  if (!el) return;
+  el.textContent = (isError ? '❌ ' : 'ℹ️ ') + message;
+  el.style.color = isError ? 'var(--danger)' : 'var(--success)';
+}
+
+function toggleGeminiKeyVisibility() {
+  const input = document.getElementById('cfgGeminiKey');
+  if (input) input.type = input.type === 'password' ? 'text' : 'password';
+}
+
+function clearGeminiKey() {
+  if (!confirm('Hapus Gemini API Key dari browser ini?')) return;
+  state.geminiKey = '';
+  try { localStorage.removeItem('bsc_gemini_key'); } catch (_) {}
+  const input = document.getElementById('cfgGeminiKey');
+  if (input) input.value = '';
+  updateGeminiStatus('Gemini API Key telah dihapus dari localStorage browser ini.');
+}
+
+async function testGeminiConnection() {
+  const key = (document.getElementById('cfgGeminiKey')?.value || state.geminiKey || '').trim();
+  if (!key) {
+    updateGeminiStatus('Masukkan Gemini API Key terlebih dahulu.', true);
+    return false;
+  }
+  updateGeminiStatus('Menguji koneksi Gemini...');
+  try {
+    const result = await callGeminiForQuestions({
+      apiKey: key,
+      promptText: 'Balas hanya dengan JSON valid: {"ok":true,"message":"Gemini siap"}',
+      maxOutputTokens: 80,
+      timeoutMs: 20000
+    });
+    const parsed = parseGeminiJson(result.text);
+    if (!parsed || parsed.ok !== true) throw new Error('Respons tes tidak sesuai format yang diharapkan.');
+    state.geminiKey = key;
+    localStorage.setItem('bsc_gemini_key', key);
+    updateGeminiStatus('Koneksi Gemini berhasil. Model aktif: ' + result.model);
+    return true;
+  } catch (err) {
+    updateGeminiStatus(formatGeminiError(err), true);
+    return false;
+  }
 }
 
 async function syncAllToSupabase() {
@@ -1305,7 +1390,7 @@ function renderCurrentQuestion() {
     setTimeout(() => document.getElementById('numInput')?.focus(), 50);
   } else {
     const opts = q.q_type === 'TF' ? ['Benar', 'Salah'] : shuffle(q.options || []);
-    area.innerHTML = `<div class="options-list">${opts.map((opt, idx) => `<button class="opt-btn" onclick="submitChoiceAnswer(this, '${String(opt).replace(/'/g, "\\'")}')"><span style="width:28px;height:28px;border-radius:8px;background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">${String.fromCharCode(65+idx)}</span><span>${opt}</span></button>`).join('')}</div>`;
+    area.innerHTML = `<div class="options-list">${opts.map((opt, idx) => `<button class="opt-btn" onclick="submitChoiceAnswerByIndex(this, ${idx})"><span style="width:28px;height:28px;border-radius:8px;background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">${String.fromCharCode(65+idx)}</span><span>${escapeHtml(opt)}</span></button>`).join('')}</div>`;
   }
 }
 
@@ -1328,6 +1413,20 @@ function submitChoiceAnswer(btn, chosen) {
   });
   if (chosen !== q.answer) btn.classList.add('wrong');
   evaluateAnswer(chosen);
+}
+
+function submitChoiceAnswerByIndex(btn, optionIndex) {
+  if (quizSession.answered) return;
+  const q = quizSession.items[quizSession.index];
+  const opts = q.q_type === 'TF' ? ['Benar', 'Salah'] : (q.options || []);
+  const chosen = opts[optionIndex];
+  if (chosen === undefined) return;
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.disabled = true;
+    if (String(b.textContent || '').trim().endsWith(String(q.answer))) b.classList.add('correct');
+  });
+  if (chosen !== q.answer) btn.classList.add('wrong');
+  evaluateAnswer(String(chosen));
 }
 
 function evaluateAnswer(userAns) {
@@ -1379,103 +1478,294 @@ function resetQuizUI() {
   document.getElementById('quizSetupCard').classList.remove('hidden');
 }
 
-function generateUnifiedQuestions() {
-  const subject = document.getElementById('genSubject').value;
-  const chapter = document.getElementById('genChapter').value.trim() || 'Materi Bab Baru';
-  const target = parseInt(document.getElementById('genTargetCount').value) || 24;
-  const raw = document.getElementById('genMaterialText').value.trim();
+function cleanGeminiText(text) {
+  return String(text || '').replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+}
 
-  const lines = raw
-    .split(/\n+/)
-    .map(l => l.replace(/^[\s•\-*\d.)]+/, '').trim())
-    .filter(l => l.length >= 4 && !/^kosakata\s+.+?\s+bagian\s+\d+$/i.test(l));
-
-  if (!lines.length && !queuedPhotos.length) {
-    return alert('Unggah foto/PDF/TXT/CSV atau ketik ringkasan materi terlebih dahulu.');
+function parseGeminiJson(rawText) {
+  const text = cleanGeminiText(rawText);
+  try { return JSON.parse(text); } catch (_) {}
+  const firstArray = text.indexOf('[');
+  const lastArray = text.lastIndexOf(']');
+  if (firstArray >= 0 && lastArray > firstArray) {
+    try { return JSON.parse(text.slice(firstArray, lastArray + 1)); } catch (_) {}
   }
-  if (!lines.length && queuedPhotos.length) {
-    return alert('Foto sudah terunggah. Klik "Proses OCR Semua Foto Terunggah" atau ketik ringkasan materi terlebih dahulu agar soal tidak bersifat tebakan/kosong.');
+  const firstObject = text.indexOf('{');
+  const lastObject = text.lastIndexOf('}');
+  if (firstObject >= 0 && lastObject > firstObject) {
+    try { return JSON.parse(text.slice(firstObject, lastObject + 1)); } catch (_) {}
   }
+  throw new Error('Jawaban Gemini bukan JSON yang dapat dibaca.');
+}
 
-  let matchedSkillObj = state.skills.find(
-    sk => sk.subject === subject && sk.name.toLowerCase().includes(chapter.toLowerCase())
-  );
-  if (!matchedSkillObj && chapter && chapter !== 'Materi Bab Baru') {
-    const newSkillId = `${subject.slice(0, 3).toUpperCase()}-BAB-${state.skills.length + 1}`;
-    matchedSkillObj = {
-      skill_id: newSkillId,
-      subject,
-      domain: chapter,
-      name: `${chapter} (${subject})`
-    };
-    state.skills.push(matchedSkillObj);
-    localStorage.setItem('bsc_skills_v7', JSON.stringify(state.skills));
-  }
-  const matchedSkill =
-    (matchedSkillObj && matchedSkillObj.skill_id) ||
-    (state.skills.find(sk => sk.subject === subject) && state.skills.find(sk => sk.subject === subject).skill_id) ||
-    'IND-01';
+function formatGeminiError(err) {
+  const msg = String(err?.message || err || 'Kesalahan tidak diketahui');
+  if (/AbortError|timeout|timed out/i.test(msg)) return 'Gemini melewati batas waktu. Generator Lokal akan mengambil alih.';
+  if (/HTTP 400/i.test(msg)) return 'Permintaan ditolak (400). Periksa model, prompt, dan format permintaan.';
+  if (/HTTP 401|HTTP 403/i.test(msg)) return 'API Key tidak valid atau akses Gemini belum diizinkan. Periksa Google AI Studio.';
+  if (/HTTP 404/i.test(msg)) return 'Model tidak ditemukan atau tidak tersedia untuk project API Key ini.';
+  if (/HTTP 429/i.test(msg)) return 'Kuota atau batas permintaan Gemini tercapai.';
+  if (/HTTP 5\d\d/i.test(msg)) return 'Layanan Gemini sedang bermasalah atau sibuk.';
+  return msg.slice(0, 260);
+}
 
-  const created = [];
-  for (let i = 0; i < target; i++) {
-    const line = lines[i % lines.length];
-    const pairMatch = line.match(/^(.+?)\s*(?:artinya|=|:|-)\s*(.+)$/i);
-    const leftTerm = pairMatch ? pairMatch[1].trim() : line;
-    const rightTerm = pairMatch ? pairMatch[2].trim() : 'Benar';
+async function callGeminiForQuestions({ apiKey, promptText, maxOutputTokens = 8192, timeoutMs = 35000 }) {
+  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  let lastError = null;
 
-    const visualImg = (queuedPhotos.length && i % 3 === 1) ? queuedPhotos[i % queuedPhotos.length].dataUrl : null;
-    let prompt = '';
-    let answer = '';
-    let options = [];
-
-    if (pairMatch) {
-      const distractors = Array.from(new Set(
-        lines
-          .map(x => {
-            const m = x.match(/^(.+?)\s*(?:artinya|=|:|-)\s*(.+)$/i);
-            return m ? m[2].trim() : null;
-          })
-          .filter(val => val && val.toLowerCase() !== rightTerm.toLowerCase())
-      )).slice(0, 3);
-
-      prompt = visualImg
-        ? `[${chapter}] Perhatikan gambar terkait "${leftTerm}" dan tentukan arti/pasangan yang tepat:`
-        : `[${chapter}] Apa arti atau pasangan yang tepat dari "${leftTerm}"?`;
-      answer = rightTerm;
-      options = distractors.length >= 1 ? Array.from(new Set([rightTerm, ...distractors])) : [];
-    } else {
-      const isTrueStatement = !/\b(bukan|salah|tidak pernah|keliru)\b/i.test(line);
-      prompt = visualImg
-        ? `[${chapter}] Perhatikan gambar dan periksa pernyataan berikut: "${line}"`
-        : `[${chapter}] Benar atau Salah pernyataan berikut: "${line}"?`;
-      answer = isTrueStatement ? 'Benar' : 'Salah';
-      options = ['Benar', 'Salah'];
+  for (const model of models) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.25,
+            maxOutputTokens,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      const payloadText = await response.text();
+      let data = {};
+      try { data = payloadText ? JSON.parse(payloadText) : {}; } catch (_) {}
+      if (!response.ok) {
+        const providerMessage = data?.error?.message || payloadText.slice(0, 240) || response.statusText;
+        throw new Error(`HTTP ${response.status} (${model}): ${providerMessage}`);
+      }
+      const candidate = data?.candidates?.[0];
+      const text = (candidate?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+      if (!text) {
+        const reason = candidate?.finishReason || data?.promptFeedback?.blockReason || 'Respons kosong';
+        throw new Error(`Gemini tidak mengembalikan teks (${reason}).`);
+      }
+      return { text, model, usage: data.usageMetadata || null };
+    } catch (err) {
+      lastError = err;
+      // Pindah model hanya untuk kegagalan provider/akses/timeout. Tidak pernah menunggu tanpa batas.
+    } finally {
+      clearTimeout(timer);
     }
+  }
+  throw lastError || new Error('Semua model Gemini gagal dihubungi.');
+}
 
-    created.push({
-      id: `UNI-${Date.now()}-${i}`,
-      skill_id: matchedSkill,
-      subject,
-      chapter_label: chapter,
-      modality: visualImg ? 'image_assisted' : 'text_only',
-      q_type: options.length === 2 ? 'TF' : (options.length >= 3 ? 'MCQ' : 'SA'),
-      difficulty: i % 4 === 0 ? 'HOTS' : (i % 2 === 0 ? 'Sedang' : 'Mudah'),
-      prompt,
-      audio: null,
-      visualSvg: null,
-      visualImg,
-      options,
-      answer,
-      explain: `Berdasarkan materi "${chapter}" (${line}), jawaban yang tepat adalah "${answer}".`,
-      is_print_ready: true
+function validateGeneratedQuestion(item, index, subject, chapter, skillId) {
+  if (!item || typeof item !== 'object') return null;
+  const prompt = String(item.prompt || '').trim();
+  const answer = String(item.answer ?? '').trim();
+  const explain = String(item.explain || '').trim();
+  const optionsRaw = Array.isArray(item.options) ? item.options : [];
+  const options = [...new Map(optionsRaw.map(v => [String(v).trim().toLocaleLowerCase('id-ID'), String(v).trim()])).values()]
+    .filter(Boolean).slice(0, 4);
+  if (prompt.length < 12 || answer.length < 1 || explain.length < 5) return null;
+  if (isAmbiguousQuestion({ prompt })) return null;
+  if (/pilihan lain|arti [a-d]\b|kosakata.*bagian\s*\d+|placeholder|lorem ipsum/i.test([prompt, ...options, answer, explain].join(' '))) return null;
+
+  const qTypeRaw = String(item.q_type || '').toUpperCase();
+  const qType = qTypeRaw === 'TF' || (options.length === 2 && options.some(x => /^benar$/i.test(x)) && options.some(x => /^salah$/i.test(x))) ? 'TF' : 'MCQ';
+  if (qType === 'TF') {
+    if (!/^benar$/i.test(answer) && !/^salah$/i.test(answer)) return null;
+    return {
+      id: `GEM-${Date.now()}-${index}-${Math.random().toString(36).slice(2,7)}`,
+      skill_id: skillId, subject, chapter_label: chapter, modality: 'text_only',
+      q_type: 'TF', question_type: 'true_false',
+      difficulty: ['Mudah','Sedang','HOTS'].includes(item.difficulty) ? item.difficulty : 'Sedang',
+      prompt, options: ['Benar','Salah'], answer: /^benar$/i.test(answer) ? 'Benar' : 'Salah',
+      explain, audio: null, visualSvg: null, visualImg: null, is_print_ready: true, source: 'Gemini AI'
+    };
+  }
+  if (options.length < 3 || !options.some(x => x.toLocaleLowerCase('id-ID') === answer.toLocaleLowerCase('id-ID'))) return null;
+  return {
+    id: `GEM-${Date.now()}-${index}-${Math.random().toString(36).slice(2,7)}`,
+    skill_id: skillId, subject, chapter_label: chapter, modality: 'text_only',
+    q_type: 'MCQ', question_type: 'multiple_choice',
+    difficulty: ['Mudah','Sedang','HOTS'].includes(item.difficulty) ? item.difficulty : 'Sedang',
+    prompt, options, answer: options.find(x => x.toLocaleLowerCase('id-ID') === answer.toLocaleLowerCase('id-ID')),
+    explain, audio: null, visualSvg: null, visualImg: null, is_print_ready: true, source: 'Gemini AI'
+  };
+}
+
+async function generateSoalDenganGeminiAI({ apiKey, subject, chapter, summaryText, targetCount, skillId }) {
+  const promptText = [
+    'PERAN: Anda adalah guru SD kelas 2 yang teliti. Buat soal evaluasi yang ramah anak.',
+    `Mata pelajaran: ${subject}. Topik: ${chapter}. Target: ${targetCount} soal.`,
+    'GUNAKAN HANYA informasi yang benar-benar didukung oleh materi sumber. Jangan menambah fakta dari luar.',
+    'Buat variasi pemahaman, penerapan sederhana, dan penalaran sesuai usia kelas 2 SD.',
+    'Untuk setiap soal pilihan ganda, buat tepat 4 opsi yang masuk akal dan hanya satu jawaban benar.',
+    'Jawaban harus sama persis dengan salah satu opsi. Pembahasan menjelaskan alasan dengan bahasa sederhana.',
+    'Dilarang membuat placeholder, opsi palsu, soal listening/audio, atau soal yang memerlukan gambar yang tidak disediakan.',
+    'Hindari pengulangan pertanyaan dan variasikan tingkat kesulitan Mudah, Sedang, HOTS secara wajar.',
+    'Keluarkan hanya JSON array. Setiap item wajib memiliki q_type, difficulty, prompt, options, answer, explain.',
+    'Format: [{"q_type":"MCQ","difficulty":"Mudah","prompt":"...","options":["...","...","...","..."],"answer":"...","explain":"..."}]',
+    'MATERI SUMBER:\n' + summaryText
+  ].join('\n\n');
+
+  const response = await callGeminiForQuestions({ apiKey, promptText, maxOutputTokens: 8192, timeoutMs: 30000 });
+  const parsed = parseGeminiJson(response.text);
+  const rows = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
+  if (!rows.length) throw new Error('Gemini mengembalikan daftar soal kosong.');
+
+  const result = [];
+  const seen = new Set();
+  rows.forEach((item, idx) => {
+    const q = validateGeneratedQuestion(item, idx, subject, chapter, skillId);
+    if (!q) return;
+    const signature = q.prompt.toLocaleLowerCase('id-ID').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    if (seen.has(signature)) return;
+    seen.add(signature);
+    result.push(q);
+  });
+  if (!result.length) throw new Error('Semua soal dari Gemini gagal validasi kualitas.');
+  const finalResult = result.slice(0, targetCount);
+  finalResult._model = response.model;
+  return finalResult;
+}
+
+function buildLocalQuestions({ lines, subject, chapter, targetCount, skillId }) {
+  const uniqueLines = [...new Map(lines.map(line => [line.toLocaleLowerCase('id-ID'), line])).values()];
+  const pairs = uniqueLines.map(line => {
+    const match = line.match(/^(.{2,80}?)\s*(?:artinya|=|:)\s*(.{2,120})$/i);
+    return match ? { line, left: match[1].trim(), right: match[2].trim() } : null;
+  }).filter(Boolean);
+  const output = [];
+  const now = Date.now();
+
+  if (pairs.length >= 3 && new Set(pairs.map(p => p.right.toLocaleLowerCase('id-ID'))).size >= 3) {
+    pairs.slice(0, targetCount).forEach((pair, idx) => {
+      const distractors = pairs.filter(p => p.right.toLowerCase() !== pair.right.toLowerCase())
+        .map(p => p.right);
+      const options = shuffle([...new Set([pair.right, ...distractors])]).slice(0, 4);
+      if (options.length < 3) return;
+      output.push({
+        id: `LOC-${now}-${idx}`, skill_id: skillId, subject, chapter_label: chapter,
+        modality: 'text_only', q_type: 'MCQ', question_type: 'multiple_choice',
+        difficulty: idx % 4 === 3 ? 'HOTS' : idx % 2 ? 'Sedang' : 'Mudah',
+        prompt: `Menurut materi "${chapter}", apakah arti atau pasangan dari "${pair.left}"?`,
+        options, answer: pair.right,
+        explain: `"${pair.left}" berarti "${pair.right}", sesuai materi yang diberikan.`,
+        audio: null, visualSvg: null, visualImg: null, is_print_ready: true, source: 'Lokal Cerdas'
+      });
+    });
+  } else {
+    uniqueLines.slice(0, targetCount).forEach((line, idx) => {
+      output.push({
+        id: `LOC-${now}-${idx}`, skill_id: skillId, subject, chapter_label: chapter,
+        modality: 'text_only', q_type: 'TF', question_type: 'true_false',
+        difficulty: idx % 4 === 3 ? 'HOTS' : idx % 2 ? 'Sedang' : 'Mudah',
+        prompt: `Benar atau Salah? Pernyataan berikut sesuai dengan materi "${chapter}": "${line}"`,
+        options: ['Benar', 'Salah'], answer: 'Benar',
+        explain: `Pernyataan ini diambil langsung dari materi yang diberikan: "${line}".`,
+        audio: null, visualSvg: null, visualImg: null, is_print_ready: true, source: 'Lokal Cerdas'
+      });
     });
   }
+  return output.filter(q => !isAmbiguousQuestion(q));
+}
 
-  const validCreated = created.filter(q => !isAmbiguousQuestion(q));
-  state.questions = [...validCreated, ...state.questions];
-  localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions));
-  refreshAllUI();
-  document.getElementById('genResultMsg').textContent = `✅ Berhasil membuat ${validCreated.length} soal bersih berbasis materi untuk ${subject} (${chapter})!`;
+async function generateUnifiedQuestions() {
+  const button = document.querySelector('#view-generator button[onclick="generateUnifiedQuestions()"]');
+  const subject = document.getElementById('genSubject').value;
+  const chapter = document.getElementById('genChapter').value.trim() || 'Materi Bab Baru';
+  const target = Math.max(1, Math.min(36, parseInt(document.getElementById('genTargetCount').value, 10) || 24));
+  const raw = document.getElementById('genMaterialText').value.trim();
+  const msgEl = document.getElementById('genResultMsg');
+
+  const lines = raw.split(/\n+/).map(l => l.replace(/^[\s•\-*\d.)]+/, '').trim())
+    .filter(l => l.length >= 4 && !/^kosakata\s+.+?\s+bagian\s+\d+$/i.test(l));
+  if (!lines.length && !queuedPhotos.length) {
+    alert('Unggah foto/PDF/TXT/CSV atau ketik ringkasan materi terlebih dahulu.');
+    return;
+  }
+  if (!lines.length && queuedPhotos.length) {
+    alert('Foto sudah diunggah. Jalankan OCR terlebih dahulu agar generator menggunakan isi materi, bukan menebak isi gambar.');
+    return;
+  }
+
+  const uniqueMaterial = [...new Map(lines.map(line => [line.toLocaleLowerCase('id-ID'), line])).values()];
+  if (!uniqueMaterial.length) return alert('Materi tidak memiliki baris yang dapat digunakan.');
+
+  let skillObj = state.skills.find(sk => sk.subject === subject && String(sk.name || '').toLowerCase().includes(chapter.toLowerCase()));
+  if (!skillObj) {
+    const newId = `${subject.slice(0,3).toUpperCase()}-BAB-${Date.now().toString().slice(-5)}`;
+    skillObj = { skill_id: newId, subject, domain: chapter, name: `${chapter} (${subject})` };
+    state.skills.push(skillObj);
+    localStorage.setItem('bsc_skills_v7', JSON.stringify(state.skills));
+  }
+  const skillId = skillObj.skill_id || 'IND-01';
+  const apiKey = (document.getElementById('cfgGeminiKey')?.value || state.geminiKey || localStorage.getItem('bsc_gemini_key') || '').trim();
+
+  if (button) { button.disabled = true; button.textContent = '⏳ Sedang membuat soal...'; }
+  if (msgEl) msgEl.textContent = 'Menyiapkan materi dan memeriksa ketersediaan AI...';
+
+  let questions = [];
+  let mode = 'Lokal Cerdas';
+  let detail = '';
+
+  try {
+    if (apiKey) {
+      try {
+        if (msgEl) msgEl.textContent = '⏳ Menghubungi Gemini AI (maksimal 30 detik per model)...';
+        questions = await generateSoalDenganGeminiAI({
+          apiKey, subject, chapter, summaryText: uniqueMaterial.join('\n'),
+          targetCount: target, skillId
+        });
+        mode = 'Gemini AI';
+        detail = questions._model ? `Model: ${questions._model}.` : '';
+        state.geminiKey = apiKey;
+      } catch (err) {
+        console.warn('Gemini gagal; menjalankan fallback lokal:', err);
+        detail = 'Alasan fallback: ' + formatGeminiError(err);
+        questions = [];
+      }
+    } else {
+      detail = 'API Key belum diatur.';
+    }
+
+    if (!questions.length) {
+      questions = buildLocalQuestions({ lines: uniqueMaterial, subject, chapter, targetCount: target, skillId });
+      mode = apiKey ? 'Lokal Cerdas (fallback Gemini)' : 'Lokal Cerdas';
+    }
+
+    if (!questions.length) {
+      throw new Error('Materi terlalu sedikit atau formatnya belum cukup untuk membangun soal lokal yang valid.');
+    }
+
+    // Dedup terhadap bank soal yang sudah ada dan dalam batch baru.
+    const existing = new Set(state.questions.map(q => String(q.prompt || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()));
+    questions = questions.filter(q => {
+      const sig = String(q.prompt || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+      if (!sig || existing.has(sig)) return false;
+      existing.add(sig);
+      return true;
+    });
+
+    if (!questions.length) {
+      throw new Error('Soal yang dihasilkan semuanya sudah ada di Bank Soal. Ubah materi atau topik agar tidak duplikat.');
+    }
+
+    state.questions = [...questions, ...state.questions];
+    try { localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions)); }
+    catch (storageError) {
+      // Keep in-memory results, but inform user that persistent storage may be full.
+      detail += ' Peringatan: penyimpanan browser penuh; hasil hanya ada selama halaman terbuka.';
+    }
+    refreshAllUI();
+    if (msgEl) msgEl.textContent = `✅ Berhasil menambahkan ${questions.length} dari target ${target} soal (${mode}) untuk ${subject} — ${chapter}. ${detail}`;
+  } catch (err) {
+    console.error(err);
+    if (msgEl) msgEl.textContent = '❌ ' + err.message + (detail ? '\n' + detail : '');
+  } finally {
+    if (button) { button.disabled = false; button.textContent = '✨ Buat Soal (Gemini AI / Lokal Cerdas)'; }
+  }
 }
 
 function renderPrintableSheet() {
@@ -1495,10 +1785,10 @@ function renderPrintableSheet() {
   const pool = shuffle(printableList).slice(0, cnt);
   document.getElementById('printQuestionsList').innerHTML = pool.map((q, idx) => `
     <div style="margin-bottom:16px;page-break-inside:avoid;">
-      <strong>${idx + 1}. ${q.prompt}</strong>
+      <strong>${idx + 1}. ${escapeHtml(q.prompt)}</strong>
       ${q.visualImg ? `<div style="margin:8px 0;"><img src="${q.visualImg}" style="max-height:130px;border-radius:6px;" /></div>` : (q.visualSvg ? `<div style="margin:8px 0;">${q.visualSvg}</div>` : '')}
       ${q.options?.length
-        ? `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:6px;padding-left:16px;">${q.options.map((o, i) => `<div>${String.fromCharCode(65+i)}. ${o}</div>`).join('')}</div>`
+        ? `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:6px;padding-left:16px;">${q.options.map((o, i) => `<div>${String.fromCharCode(65+i)}. ${escapeHtml(o)}</div>`).join('')}</div>`
         : `<div style="margin-top:6px;padding-left:16px;">Jawaban: _________________</div>`
       }
     </div>
@@ -1506,7 +1796,11 @@ function renderPrintableSheet() {
 }
 
 function renderSkillsTable() {
-  document.getElementById('skillsTableBody').innerHTML = state.skills.map(s => `<tr><td><span class="badge b-blue">${s.skill_id}</span></td><td>${s.subject}</td><td>${s.domain}</td><td><strong>${s.name}</strong></td><td><button class="btn btn-primary btn-sm" onclick="startQuizWithSkill('${s.skill_id}')">Latih Topik</button></td></tr>`).join('');
+  document.getElementById('skillsTableBody').innerHTML = state.skills.map((s, index) => `<tr><td><span class="badge b-blue">${escapeHtml(s.skill_id)}</span></td><td>${escapeHtml(s.subject)}</td><td>${escapeHtml(s.domain)}</td><td><strong>${escapeHtml(s.name)}</strong></td><td><button class="btn btn-primary btn-sm" onclick="startQuizWithSkillByIndex(${index})">Latih Topik</button></td></tr>`).join('');
+}
+function startQuizWithSkillByIndex(index) {
+  const skill = state.skills[index];
+  if (skill?.skill_id) startQuizWithSkill(skill.skill_id);
 }
 
 function renderBankTable() {
@@ -1516,7 +1810,7 @@ function renderBankTable() {
     const hasVis = Boolean(q.visualImg || q.visualSvg);
     const hasAud = Boolean(q.audio);
     const modeLabel = hasVis && hasAud ? '🖼️ Gambar + 🔊 Suara' : (hasVis ? '🖼️ Gambar' : (hasAud ? '🔊 Suara' : '📝 Teks'));
-    return `<tr><td><small>${q.id}</small></td><td><span class="badge b-blue">${q.skill_id}</span></td><td>${modeLabel}</td><td>${q.prompt}</td><td><strong>${q.answer}</strong></td></tr>`;
+    return `<tr><td><small>${escapeHtml(q.id)}</small></td><td><span class="badge b-blue">${escapeHtml(q.skill_id)}</span></td><td>${modeLabel}</td><td>${escapeHtml(q.prompt)}</td><td><strong>${escapeHtml(q.answer)}</strong></td></tr>`;
   }).join('');
 }
 
@@ -1525,7 +1819,13 @@ function renderHistory() {
 }
 
 function renderStudents() {
-  document.getElementById('studentsList').innerHTML = state.students.map(s => `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;"><strong>👧 ${s}</strong><button class="btn btn-outline btn-sm" onclick="state.activeStudent='${s}';refreshAllUI();">Jadikan Aktif</button></div>`).join('');
+  document.getElementById('studentsList').innerHTML = state.students.map((student, index) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;"><strong>👧 ${escapeHtml(student)}</strong><button class="btn btn-outline btn-sm" onclick="activateStudent(${index})">Jadikan Aktif</button></div>`).join('');
+}
+function activateStudent(index) {
+  const student = state.students[index];
+  if (typeof student !== 'string') return;
+  state.activeStudent = student;
+  refreshAllUI();
 }
 
 function addStudent() {
@@ -1537,47 +1837,40 @@ function addStudent() {
   refreshAllUI();
 }
 </script>
-<script type="module">
-  import { buildQuestionsFromMaterial, getPrintableQuestions } from "./js/questionEngine.js";
-
-  function sanitizePrintContainer(containerSelector) {
-    const container = document.querySelector(containerSelector);
-    if (!container) return;
-
-    const blocks = container.querySelectorAll(".question-item, .soal-item, .print-question, tr, li, .card, .box, div");
-    blocks.forEach((el) => {
-      if (el === container || el.contains(container)) return;
-      const text = (el.innerText || "").trim();
-      if (!text) return;
-
-      const isAudioBlock = /dengarkan pelafalan suara|putar suara|audio/i.test(text);
-      const hasPlaceholder = /pilihan lain [a-c]|arti [a-c]/i.test(text);
-      const looksLikeQuestionBlock = /^\s*\d+[\.\)]\s*/.test(text) || /\[BAB/i.test(text);
-
-      if (looksLikeQuestionBlock && (isAudioBlock || hasPlaceholder)) {
-        el.remove();
-      }
-    });
-  }
-
-  window.BanafshaEngine = {
-    buildQuestionsFromMaterial,
-    getPrintableQuestions,
-    sanitizePrintContainer,
-    safeGenerateFromMaterial(params) {
-      try {
-        return {
-          ok: true,
-          questions: buildQuestionsFromMaterial(params),
-        };
-      } catch (error) {
-        return {
-          ok: false,
-          error: error.message || "Gagal membuat soal dari materi.",
-          questions: [],
-        };
-      }
+<script>
+  // Engine fallback mandiri: file HTML tetap berjalan tanpa dependensi lokal ./js/questionEngine.js.
+  window.BanafshaEngine = window.BanafshaEngine || {
+    isPlaceholderOrAmbiguous(question) {
+      const text = String(question?.prompt || '');
+      return !text.trim() || /pilihan lain [a-d]|arti [a-d]|kosakata.*bagian\\s*\\d+|lorem ipsum/i.test(text);
     },
+    buildQuestionsFromMaterial({ material = '', subject = 'Umum', chapter = 'Materi', skillId = 'GEN-01' } = {}) {
+      const lines = String(material).split(/\\n+/).map(x => x.trim()).filter(x => x.length >= 4);
+      return lines.map((line, i) => ({
+        id: `LOCAL-ENGINE-${Date.now()}-${i}`, skill_id: skillId, subject,
+        chapter_label: chapter, q_type: 'TF', difficulty: i % 2 ? 'Sedang' : 'Mudah',
+        prompt: `Benar atau Salah? Pernyataan berikut sesuai materi "${chapter}": "${line}"`,
+        options: ['Benar', 'Salah'], answer: 'Benar',
+        explain: `Pernyataan diambil dari materi: "${line}".`, is_print_ready: true
+      }));
+    },
+    getPrintableQuestions(questions) {
+      return (Array.isArray(questions) ? questions : []).filter(q =>
+        q && q.is_print_ready !== false && !this.isPlaceholderOrAmbiguous(q) &&
+        !q.audio && q.modality !== 'audio_interactive'
+      );
+    },
+    sanitizePrintContainer(containerSelector) {
+      const container = document.querySelector(containerSelector);
+      if (!container) return;
+      container.querySelectorAll('*').forEach(el => {
+        if (/pilihan lain [a-d]|arti [a-d]|dengarkan pelafalan suara|putar suara/i.test(el.textContent || '')) el.remove();
+      });
+    },
+    safeGenerateFromMaterial(params) {
+      try { return { ok: true, questions: this.buildQuestionsFromMaterial(params) }; }
+      catch (error) { return { ok: false, error: error.message, questions: [] }; }
+    }
   };
 </script>
 <script>
