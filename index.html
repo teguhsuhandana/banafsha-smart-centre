@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BANAFSHA — Learning Workspace Kelas 2 SD</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --sidebar-bg: #0f172a;
@@ -24,6 +25,63 @@
       --danger-soft: #fee2e2;
       --warn: #d97706;
     }
+
+    body[data-theme="ocean"] {
+      --sidebar-bg: #083344;
+      --sidebar-hover: #164e63;
+      --sidebar-active: #0284c7;
+      --bg: #ecfeff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cffafe;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #e0f2fe;
+    }
+
+    body[data-theme="forest"] {
+      --sidebar-bg: #052e16;
+      --sidebar-hover: #14532d;
+      --sidebar-active: #15803d;
+      --bg: #f0fdf4;
+      --card: #ffffff;
+      --text: #052e16;
+      --muted: #4b5563;
+      --border: #dcfce7;
+      --primary: #16a34a;
+      --primary-hover: #15803d;
+      --primary-soft: #dcfce7;
+    }
+
+    body[data-theme="sunset"] {
+      --sidebar-bg: #431407;
+      --sidebar-hover: #7c2d12;
+      --sidebar-active: #ea580c;
+      --bg: #fff7ed;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #fed7aa;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-soft: #ffedd5;
+    }
+
+    body[data-theme="berry"] {
+      --sidebar-bg: #3b0764;
+      --sidebar-hover: #581c87;
+      --sidebar-active: #9333ea;
+      --bg: #faf5ff;
+      --card: #ffffff;
+      --text: #1e1b4b;
+      --muted: #6b7280;
+      --border: #e9d5ff;
+      --primary: #9333ea;
+      --primary-hover: #7e22ce;
+      --primary-soft: #f3e8ff;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -31,6 +89,7 @@
       color: var(--text);
       display: flex;
       min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     .sidebar {
       width: 265px;
@@ -39,27 +98,28 @@
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
+      transition: background 0.2s ease;
     }
     .brand {
       padding: 18px 20px;
-      border-bottom: 1px solid #1e293b;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
       display: flex;
       align-items: center;
       gap: 12px;
     }
     .brand-icon {
       width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      background: linear-gradient(135deg, var(--primary), #38bdf8);
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
     }
     .brand-title { font-weight: 900; font-size: 16px; letter-spacing: 0.04em; line-height: 1.2; }
-    .brand-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
-    .nav-group { padding: 14px 12px 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #64748b; text-transform: uppercase; }
+    .brand-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
+    .nav-group { padding: 14px 12px 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
     .nav-item {
       margin: 2px 10px; padding: 10px 14px; border-radius: 10px;
-      color: #cbd5e1; font-size: 13.5px; font-weight: 500; cursor: pointer;
+      color: #e2e8f0; font-size: 13.5px; font-weight: 500; cursor: pointer;
       display: flex; align-items: center; gap: 10px; border: none;
       background: transparent; width: calc(100% - 20px); text-align: left;
     }
@@ -67,7 +127,7 @@
     .nav-item.active { background: var(--sidebar-active); color: #fff; font-weight: 700; }
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
-      background: #fff; border-bottom: 1px solid var(--border);
+      background: var(--card); border-bottom: 1px solid var(--border);
       padding: 14px 24px; display: flex; align-items: center;
       justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 20;
     }
@@ -98,7 +158,7 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline { background: var(--card); color: var(--text); border-color: var(--border); }
     .btn-outline:hover { background: #f8fafc; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-warn { background: var(--warn); color: #fff; }
@@ -121,32 +181,50 @@
     }
     .quick-card {
       border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-      cursor: pointer; background: #fff; text-align: left; transition: 0.15s;
+      cursor: pointer; background: var(--card); text-align: left; transition: 0.15s;
+      color: var(--text);
     }
     .quick-card:hover { border-color: var(--primary); background: var(--primary-soft); }
     .quick-card h4 { font-size: 14px; margin-top: 8px; }
     .quick-card p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px; }
-    label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
-      border-radius: 10px; font-size: 14px; font-family: inherit; background: #fff;
+      border-radius: 10px; font-size: 14px; font-family: inherit; background: #fff; color: #0f172a;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
-    .ocr-box {
-      border: 2px dashed #93c5fd; background: #f8fafc;
-      border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    .upload-box {
+      border: 2px dashed var(--primary); background: var(--primary-soft);
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
     }
-    .ocr-preview {
-      max-height: 190px; max-width: 100%; border-radius: 8px;
-      margin-top: 10px; border: 1px solid var(--border);
+    .preview-strip {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;
+    }
+    .thumb-item {
+      border: 1px solid var(--border); background: #fff; border-radius: 8px;
+      padding: 6px; font-size: 11.5px; max-width: 150px;
+    }
+    .thumb-item img {
+      width: 100%; height: 80px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 4px;
+    }
+    .theme-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px;
+    }
+    .theme-card {
+      border: 2px solid var(--border); border-radius: 12px; padding: 14px;
+      cursor: pointer; background: var(--card); text-align: left; transition: 0.15s;
+    }
+    .theme-card.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+    .theme-swatch {
+      height: 28px; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(0,0,0,0.08);
     }
     .q-visual-box {
       background: #f8fafc; border: 1px solid var(--border);
       border-radius: 12px; padding: 14px; margin-bottom: 14px;
       display: flex; align-items: center; justify-content: center;
     }
-    .q-visual-box svg, .q-visual-box img { max-height: 170px; max-width: 100%; border-radius: 8px; }
+    .q-visual-box svg, .q-visual-box img { max-height: 175px; max-width: 100%; border-radius: 8px; }
     .quiz-box { max-width: 760px; margin: 0 auto; }
     .progress-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 12px 0 20px; }
     .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
@@ -158,18 +236,12 @@
     .options-list { display: grid; gap: 10px; }
     .opt-btn {
       padding: 14px 16px; border: 2px solid var(--border); border-radius: 12px;
-      background: #fff; text-align: left; font-size: 15px; font-weight: 600;
+      background: #fff; color: #0f172a; text-align: left; font-size: 15px; font-weight: 600;
       cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.15s;
     }
     .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
     .opt-btn.correct { border-color: var(--success); background: var(--success-soft); color: #14532d; }
     .opt-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: #7f1d1d; }
-    .order-chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; padding: 10px; border: 2px dashed #cbd5e1; border-radius: 12px; margin-bottom: 12px; background: #f8fafc; }
-    .chip {
-      padding: 8px 14px; border-radius: 8px; background: #fff; border: 1px solid #94a3b8;
-      font-weight: 700; cursor: pointer; font-size: 14px;
-    }
-    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
     .feedback-panel { margin-top: 18px; padding: 16px; border-radius: 12px; border: 1px solid; }
     .feedback-panel.ok { background: var(--success-soft); border-color: #86efac; color: #14532d; }
     .feedback-panel.err { background: var(--danger-soft); border-color: #fca5a5; color: #7f1d1d; }
@@ -219,7 +291,7 @@
     <div class="nav-group">Menu Utama</div>
     <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">📊 Dashboard</button>
     <button class="nav-item" data-view="quiz" onclick="switchView('quiz')">✏️ Latihan Interaktif</button>
-    <button class="nav-item" data-view="generator" onclick="switchView('generator')">📷 Generator Foto & Materi</button>
+    <button class="nav-item" data-view="generator" onclick="switchView('generator')">📁 Generator Foto & Materi</button>
     <button class="nav-item" data-view="print" onclick="switchView('print')">🖨️ Generator Lembar Cetak</button>
     <button class="nav-item" data-view="history" onclick="switchView('history')">🕒 Riwayat Belajar</button>
 
@@ -229,6 +301,7 @@
     <button class="nav-item" data-view="students" onclick="switchView('students')">👧 Data Siswa</button>
 
     <div class="nav-group">Sistem</div>
+    <button class="nav-item" data-view="theme" onclick="switchView('theme')">🎨 Ubah Thema</button>
     <button class="nav-item" data-view="settings" onclick="switchView('settings')">⚙️ Pengaturan & Cloud</button>
   </aside>
 
@@ -240,7 +313,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
         <span class="status-pill" id="dbStatusPill"><span class="dot" id="dbDot"></span> <span id="dbStatusText">Mode Lokal</span></span>
-        <span class="status-pill" style="background:#1e293b;color:#fff;" id="activeStudentPill">Banafsha</span>
+        <span class="status-pill" style="background:var(--sidebar-bg);color:#fff;" id="activeStudentPill">Banafsha</span>
       </div>
     </header>
 
@@ -281,7 +354,7 @@
               <button class="quick-card" onclick="switchView('quiz')">
                 <div style="font-size:22px;">✏️</div>
                 <h4>Latihan interaktif</h4>
-                <p>Kerjakan soal di web</p>
+                <p>Soal teks, gambar & suara</p>
               </button>
               <button class="quick-card" onclick="switchView('print')">
                 <div style="font-size:22px;">🖨️</div>
@@ -304,9 +377,9 @@
                 <p>Lihat & bersihkan soal</p>
               </button>
               <button class="quick-card" onclick="switchView('generator')">
-                <div style="font-size:22px;">📷</div>
-                <h4>Foto, Gambar & Audio</h4>
-                <p>Buat soal gambar & suara</p>
+                <div style="font-size:22px;">📁</div>
+                <h4>Generator Materi</h4>
+                <p>Multi foto, PDF, TXT & CSV</p>
               </button>
             </div>
           </div>
@@ -314,7 +387,7 @@
           <div class="card">
             <h3 style="margin-bottom:14px;">Komposisi bank soal</h3>
             <div id="subjectBreakdown"></div>
-            <div style="margin-top:16px;padding:12px;border-radius:10px;background:var(--primary-soft);color:#1e3a8a;font-size:13px;line-height:1.5;">
+            <div style="margin-top:16px;padding:12px;border-radius:10px;background:var(--primary-soft);color:var(--text);font-size:13px;line-height:1.5;">
               Gunakan latihan singkat 10–15 soal secara konsisten setiap hari dan tinjau pembahasan bersama anak.
             </div>
           </div>
@@ -324,7 +397,7 @@
       <section id="view-quiz" class="hidden">
         <div class="card" id="quizSetupCard">
           <h2>Pengaturan Sesi Latihan Interaktif</h2>
-          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Atur mata pelajaran, topik keterampilan, tingkat kesulitan, dan jumlah soal per sesi.</p>
+          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Soal teks, ilustrasi gambar, dan pelafalan suara terpadu otomatis dalam satu sesi latihan.</p>
 
           <div class="form-grid mt-4">
             <div>
@@ -372,8 +445,8 @@
           <div class="progress-bar"><div class="progress-fill" id="qProgressBar" style="width:10%"></div></div>
 
           <div id="qAudioBox" class="hidden" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <button class="btn btn-primary btn-sm" onclick="speakCurrentAudio(0.85)">🔊 Dengarkan Pelafalan (Jelas)</button>
-            <button class="btn btn-outline btn-sm" onclick="speakCurrentAudio(0.65)">🐢 Pelan (Latihan Lafal)</button>
+            <button class="btn btn-primary btn-sm" onclick="speakCurrentAudio(0.85)">🔊 Dengarkan Pelafalan</button>
+            <button class="btn btn-outline btn-sm" onclick="speakCurrentAudio(0.65)">🐢 Pelan (0.65x)</button>
             <span id="qPronounceHint" style="font-size:12.5px;color:var(--muted);font-weight:600;"></span>
           </div>
 
@@ -408,11 +481,10 @@
         </div>
       </section>
 
-      <!-- GENERATOR FOTO, GAMBAR, AUDIO & MATERI -->
       <section id="view-generator" class="hidden">
         <div class="card">
-          <h2>Generator Soal Bergambar, Pelafalan Audio & Materi Bab</h2>
-          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Potret halaman buku untuk dibaca (OCR), tambahkan soal bergambar atau pelafalan Bahasa Inggris yang jelas, simpan ke <strong>.TXT / .CSV</strong>, lalu masukkan ke Bank Soal.</p>
+          <h2>Generator Materi & Soal Terpadu (Multi-Foto, PDF, TXT & CSV)</h2>
+          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Unggah beberapa foto sekaligus, file <strong>PDF</strong>, <strong>TXT</strong>, atau <strong>CSV</strong>. Generator otomatis meracik campuran soal teks, ilustrasi gambar, dan pelafalan audio ke dalam latihan interaktif.</p>
 
           <div class="form-grid mt-4">
             <div>
@@ -425,64 +497,37 @@
             </div>
             <div>
               <label>Judul Bab / Topik Baru</label>
-              <input type="text" id="genChapter" placeholder="Contoh: Unit 5 - Animals & Sounds" />
-            </div>
-            <div>
-              <label>Jenis Soal yang Dibuat</label>
-              <select id="genModeSelect">
-                <option value="AUTO">Campuran Bersih (Jelas & Tanpa Typo)</option>
-                <option value="IMAGE">Soal Bergambar (Visual / Ilustrasi)</option>
-                <option value="AUDIO">Soal Suara & Pelafalan Bahasa Inggris</option>
-              </select>
+              <input type="text" id="genChapter" placeholder="Contoh: Bab 3 - Pengukuran & Kosakata" />
             </div>
             <div>
               <label>Target Jumlah Soal Dibuat</label>
               <select id="genTargetCount">
-                <option value="10">10 Soal Bersih</option>
-                <option value="25" selected>25 Soal Bersih</option>
-                <option value="50">50 Soal Bersih</option>
+                <option value="12">12 Soal Terpadu</option>
+                <option value="24" selected>24 Soal Terpadu</option>
+                <option value="36">36 Soal Terpadu</option>
               </select>
             </div>
           </div>
 
-          <div class="ocr-box">
-            <label>📷 Potret atau Upload Foto Halaman Buku / Ilustrasi Soal (JPG, PNG, WEBP):</label>
-            <input type="file" id="genPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoOCR(event)" />
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
-              <button class="btn btn-outline btn-sm" onclick="runOcrOnLoadedImage()">🔍 Baca Teks dari Foto (OCR)</button>
-              <button class="btn btn-primary btn-sm" onclick="createSingleImageQuestion()">🖼️ Jadikan Foto Ini Soal Bergambar</button>
-              <span id="ocrStatusText" style="font-size:12.5px;font-weight:700;color:var(--primary);"></span>
+          <div class="upload-box">
+            <label>📤 Upload Sekaligus Banyak Foto (JPG/PNG/WEBP) atau File PDF / TXT / CSV:</label>
+            <input type="file" id="genMultiInput" accept="image/*,.pdf,.txt,.csv,.md" multiple onchange="handleMultiFilesUpload(event)" />
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+              <button class="btn btn-outline btn-sm" onclick="processQueuedPhotosOCR()">🔍 Proses OCR Semua Foto Terunggah</button>
+              <span id="multiUploadStatus" style="font-size:12.5px;font-weight:700;color:var(--primary);"></span>
             </div>
-            <img id="ocrPreviewImg" class="ocr-preview hidden" alt="Pratinjau Foto Buku" />
-          </div>
-
-          <div class="form-grid">
-            <div>
-              <label>Teks Pelafalan / Audio Bahasa Inggris (Opsional)</label>
-              <div style="display:flex;gap:6px;">
-                <input type="text" id="genAudioPhrase" placeholder="Contoh: The cat sits on the mat." />
-                <button class="btn btn-outline btn-sm" onclick="testCustomAudio()">🔊 Tes Suara</button>
-              </div>
-            </div>
-            <div>
-              <label>Kunci Jawaban / Arti / Kata Target</label>
-              <input type="text" id="genCustomAnswer" placeholder="Contoh: Kucing duduk di atas keset" />
-            </div>
+            <div class="preview-strip" id="uploadedPreviewStrip"></div>
           </div>
 
           <div class="mt-2">
-            <div class="row-between" style="margin-bottom:6px;">
-              <label style="margin:0;">Materi Bab / Kosakata (Hasil OCR, Upload .TXT/.CSV, atau Ketikan Jelas):</label>
-              <input type="file" id="genFileInput" accept=".txt,.csv,.md" onchange="loadTextFile(event)" style="width:auto;padding:5px 8px;font-size:12px;" />
-            </div>
-            <textarea id="genMaterialText" rows="5" placeholder="Ketik kalimat atau kosakata yang jelas, misalnya:&#10;Apple artinya apel.&#10;Bird artinya burung.&#10;Water artinya air."></textarea>
+            <label>Ringkasan Materi (Hasil Ekstraksi Multi-Foto / PDF / TXT / CSV atau Ketikan):</label>
+            <textarea id="genMaterialText" rows="5" placeholder="Contoh format bersih per baris:&#10;Apple artinya apel&#10;Book artinya buku&#10;Bangun segitiga memiliki 3 sisi"></textarea>
           </div>
 
           <div class="mt-3" style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="generateFromMaterial()">✨ Buat Soal Jelas & Terstruktur</button>
+            <button class="btn btn-primary" onclick="generateUnifiedQuestions()">✨ Buat Soal Terpadu (Teks, Gambar & Suara)</button>
             <button class="btn btn-success" onclick="downloadMaterialTxt()">📄 Simpan Materi ke .TXT</button>
             <button class="btn btn-outline" onclick="downloadQuestionsCsv()">📊 Simpan Soal ke .CSV</button>
-            <button class="btn btn-outline" onclick="generateVisualAndAudioPack()">🎨 Tambah Paket Soal Bergambar & Suara English</button>
           </div>
           <div id="genResultMsg" class="mt-3" style="font-weight:700;color:var(--success);"></div>
         </div>
@@ -563,7 +608,7 @@
           <div class="table-wrap mt-3">
             <table>
               <thead>
-                <tr><th>ID</th><th>Skill</th><th>Media</th><th>Pertanyaan</th><th>Jawaban</th></tr>
+                <tr><th>ID</th><th>Skill</th><th>Mode</th><th>Pertanyaan</th><th>Jawaban</th></tr>
               </thead>
               <tbody id="bankTableBody"></tbody>
             </table>
@@ -584,6 +629,45 @@
             </div>
           </div>
           <div id="studentsList" class="mt-3"></div>
+        </div>
+      </section>
+
+      <section id="view-theme" class="hidden">
+        <div class="card">
+          <h2>Ubah Thema Tampilan</h2>
+          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Pilih tema warna yang paling nyaman untuk menemani sesi belajar anak.</p>
+
+          <div class="theme-grid">
+            <button class="theme-card active" data-theme-id="classic" onclick="applyTheme('classic')">
+              <div class="theme-swatch" style="background:linear-gradient(90deg,#0f172a 35%,#2563eb 70%,#eff6ff 100%);"></div>
+              <strong>Biru Klasik</strong>
+              <p style="font-size:12px;color:var(--muted);margin-top:2px;">Navy & Biru Cerah</p>
+            </button>
+
+            <button class="theme-card" data-theme-id="ocean" onclick="applyTheme('ocean')">
+              <div class="theme-swatch" style="background:linear-gradient(90deg,#083344 35%,#0284c7 70%,#ecfeff 100%);"></div>
+              <strong>Biru Samudra</strong>
+              <p style="font-size:12px;color:var(--muted);margin-top:2px;">Cyan Segar & Tenang</p>
+            </button>
+
+            <button class="theme-card" data-theme-id="forest" onclick="applyTheme('forest')">
+              <div class="theme-swatch" style="background:linear-gradient(90deg,#052e16 35%,#16a34a 70%,#f0fdf4 100%);"></div>
+              <strong>Hijau Alam</strong>
+              <p style="font-size:12px;color:var(--muted);margin-top:2px;">Hijau Segar & Ramah Mata</p>
+            </button>
+
+            <button class="theme-card" data-theme-id="sunset" onclick="applyTheme('sunset')">
+              <div class="theme-swatch" style="background:linear-gradient(90deg,#431407 35%,#ea580c 70%,#fff7ed 100%);"></div>
+              <strong>Jingga Senja</strong>
+              <p style="font-size:12px;color:var(--muted);margin-top:2px;">Hangat & Penuh Semangat</p>
+            </button>
+
+            <button class="theme-card" data-theme-id="berry" onclick="applyTheme('berry')">
+              <div class="theme-swatch" style="background:linear-gradient(90deg,#3b0764 35%,#9333ea 70%,#faf5ff 100%);"></div>
+              <strong>Ungu Ceria</strong>
+              <p style="font-size:12px;color:var(--muted);margin-top:2px;">Kreatif & Berwarna</p>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -613,7 +697,6 @@
   </div>
 
 <script>
-// ================= ILUSTRASI SVG BAWAAAN UNTUK SOAL BERGAMBAR =================
 const VISUAL_SVGS = {
   half: `<svg width="220" height="120" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
     <circle cx="110" cy="60" r="46" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/>
@@ -680,9 +763,9 @@ const CLEAN_SEED_QUESTIONS = [
   { id:'IMG-PPK-1', skill_id:'PPK-01', subject:'Pendidikan Pancasila', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.star, prompt:'Gambar bintang merupakan lambang sila keberapa dalam Pancasila?', options:['Sila ke-1','Sila ke-2','Sila ke-3','Sila ke-5'], answer:'Sila ke-1', explain:'Bintang emas adalah lambang sila pertama: Ketuhanan Yang Maha Esa.' },
   { id:'IMG-ENG-1', skill_id:'ENG-U4-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.apple, audio:'apple', prompt:'Dengarkan pengucapan kata pada gambar. Apa bahasa Inggris dari buah apel pada gambar?', options:['Apple','Banana','Orange','Grape'], answer:'Apple', explain:'Buah apel dalam bahasa Inggris diucapkan /ˈæp.əl/ dan ditulis "Apple".' },
   { id:'AUD-E01', skill_id:'ENG-PH-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'cat bag pen sun', prompt:'Dengarkan pengucapan berikut. Kata mana yang memakai bunyi vokal pendek /a/ seperti "cat"?', options:['bag','pen','sun','pot'], answer:'bag', explain:'Kata "bag" diucapkan /bæg/ dengan vokal pendek /a/ yang sama seperti "cat" /kæt/.' },
-  { id:'AUD-E02', skill_id:'ENG-U1-01', subject:'English', q_type:'MCQ', audio:'This is my mother', prompt:'Dengarkan kalimat perkenalan tersebut. Apa artinya dalam bahasa Indonesia?', options:['Ini adalah ibuku','Ini adalah ayahku','Ini adalah kakakku','Ini adalah guruku'], answer:'Ini adalah ibuku', explain:'"This is my mother" artinya "Ini adalah ibuku".' },
-  { id:'AUD-E03', skill_id:'ENG-U2-01', subject:'English', q_type:'MCQ', audio:'Can I have a pencil, please?', prompt:'Dengarkan kalimat berikut. Kapan kalimat tersebut digunakan?', options:['Saat meminta pensil dengan sopan','Saat berpamitan pulang','Saat menghitung angka','Saat menyebutkan warna'], answer:'Saat meminta pensil dengan sopan', explain:'"Can I have a pencil, please?" digunakan untuk meminta meminjam pensil dengan sopan.' },
-  { id:'AUD-E04', skill_id:'ENG-U3-01', subject:'English', q_type:'MCQ', audio:'Yellow', prompt:'Dengarkan kata warna berikut: "Yellow". Warna apakah yang dimaksud?', options:['Kuning','Merah','Biru','Hijau'], answer:'Kuning', explain:'"Yellow" diucapkan /ˈjel.oʊ/ dan artinya Kuning.' },
+  { id:'AUD-E02', skill_id:'ENG-U1-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'This is my mother', prompt:'Dengarkan kalimat perkenalan tersebut. Apa artinya dalam bahasa Indonesia?', options:['Ini adalah ibuku','Ini adalah ayahku','Ini adalah kakakku','Ini adalah guruku'], answer:'Ini adalah ibuku', explain:'"This is my mother" artinya "Ini adalah ibuku".' },
+  { id:'AUD-E03', skill_id:'ENG-U2-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'Can I have a pencil, please?', prompt:'Dengarkan kalimat berikut. Kapan kalimat tersebut digunakan?', options:['Saat meminta pensil dengan sopan','Saat berpamitan pulang','Saat menghitung angka','Saat menyebutkan warna'], answer:'Saat meminta pensil dengan sopan', explain:'"Can I have a pencil, please?" digunakan untuk meminta meminjam pensil dengan sopan.' },
+  { id:'AUD-E04', skill_id:'ENG-U3-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'Yellow', prompt:'Dengarkan kata warna berikut: "Yellow". Warna apakah yang dimaksud?', options:['Kuning','Merah','Biru','Hijau'], answer:'Kuning', explain:'"Yellow" diucapkan /ˈjel.oʊ/ dan artinya Kuning.' },
   { id:'Q-M08-1', skill_id:'MTH-08', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', prompt:'Lanjutkan pola warna berikut: Merah - Biru - Merah - Biru - ...', options:['Merah','Biru','Kuning','Hijau'], answer:'Merah', explain:'Pola berulang bergantian Merah lalu Biru, sehingga setelah Biru adalah Merah.' },
   { id:'Q-M08-3', skill_id:'MTH-08', subject:'Matematika', q_type:'NUM', difficulty:'Sedang', prompt:'Jika 5 + 3 = ... + 4, angka yang tepat untuk mengisi titik-titik adalah', options:[], answer:'4', explain:'5 + 3 = 8, maka di sebelah kanan 4 + 4 juga bernilai 8.' },
   { id:'Q-M12-2', skill_id:'MTH-12', subject:'Matematika', q_type:'NUM', difficulty:'Sedang', prompt:'Di kelas 2 ada 14 siswa laki-laki dan 12 siswa perempuan. Berapa jumlah seluruh siswa?', options:[], answer:'26', explain:'14 + 12 = 26 siswa.' },
@@ -701,7 +784,7 @@ function isAmbiguousQuestion(q) {
 
 function buildCleanBank() {
   const list = [...CLEAN_SEED_QUESTIONS];
-  for (let n = 12; n <= 65; n++) {
+  for (let n = 12; n <= 55; n++) {
     const pul = Math.floor(n / 10), sat = n % 10;
     const opts = Array.from(new Set([String(pul), String(sat), String(pul + 1), '0']));
     list.push({
@@ -711,7 +794,7 @@ function buildCleanBank() {
       explain: `Bilangan ${n} terdiri dari ${pul} puluhan dan ${sat} satuan.`
     });
   }
-  for (let i = 1; i <= 60; i++) {
+  for (let i = 1; i <= 50; i++) {
     const a = 12 + (i % 40), b = 11 + ((i * 3) % 25), ans = a + b;
     list.push({
       id: `CLN-M04-${i}`, skill_id: i % 2 === 0 ? 'MTH-04' : 'MTH-05', subject: 'Matematika',
@@ -721,27 +804,17 @@ function buildCleanBank() {
       answer: String(ans), explain: `${a} + ${b} = ${ans}.`
     });
   }
-  for (let i = 1; i <= 40; i++) {
-    const a = 55 + (i % 35), b = 15 + (i % 25), ans = a - b;
-    list.push({
-      id: `CLN-M07-${i}`, skill_id: 'MTH-07', subject: 'Matematika', q_type: 'MCQ', difficulty: 'HOTS',
-      prompt: `Hitung hasil pengurangan dari ${a} - ${b} = ...`,
-      options: Array.from(new Set([String(ans), String(ans + 10), String(ans - 1), String(ans + 2)])),
-      answer: String(ans), explain: `${a} - ${b} = ${ans}.`
-    });
-  }
   const engCards = [
     ['Red','Merah','/red/'], ['Blue','Biru','/bluː/'], ['Green','Hijau','/ɡriːn/'], ['Yellow','Kuning','/ˈjel.oʊ/'],
     ['Book','Buku','/bʊk/'], ['Pencil','Pensil','/ˈpen.səl/'], ['Ruler','Penggaris','/ˈruː.lər/'], ['Bag','Tas','/bæɡ/'],
-    ['Father','Ayah','/ˈfɑː.ðər/'], ['Mother','Ibu','/ˈmʌð.ər/'], ['Brother','Saudara laki-laki','/ˈbrʌð.ər/'], ['Sister','Saudara perempuan','/ˈsɪs.tər/'],
-    ['Milk','Susu','/mɪlk/'], ['Bread','Roti','/bred/'], ['Rice','Nasi','/raɪs/'], ['Water','Air','/ˈwɔː.tər/']
+    ['Father','Ayah','/ˈfɑː.ðər/'], ['Mother','Ibu','/ˈmʌð.ər/'], ['Milk','Susu','/mɪlk/'], ['Water','Air','/ˈwɔː.tər/']
   ];
   engCards.forEach(([en, idn, ipa], idx) => {
     list.push({
-      id: `CLN-ENG-${idx+1}`, skill_id: idx < 4 ? 'ENG-U3-01' : idx < 8 ? 'ENG-U2-01' : idx < 12 ? 'ENG-U1-01' : 'ENG-U4-01',
+      id: `CLN-ENG-${idx+1}`, skill_id: idx < 4 ? 'ENG-U3-01' : idx < 8 ? 'ENG-U2-01' : idx < 10 ? 'ENG-U1-01' : 'ENG-U4-01',
       subject: 'English', q_type: 'MCQ', difficulty: 'Mudah', audio: en,
       prompt: `Dengarkan pengucapan kata "${en}" (${ipa}). Apa arti kata tersebut?`,
-      options: [idn, engCards[(idx+2)%engCards.length][1], engCards[(idx+5)%engCards.length][1], engCards[(idx+9)%engCards.length][1]],
+      options: [idn, engCards[(idx+2)%engCards.length][1], engCards[(idx+5)%engCards.length][1], engCards[(idx+8)%engCards.length][1]],
       answer: idn, explain: `Kata "${en}" diucapkan ${ipa} dan artinya "${idn}".`
     });
   });
@@ -755,35 +828,55 @@ let state = {
   students: ['Banafsha'],
   activeStudent: 'Banafsha',
   history: [],
+  theme: localStorage.getItem('bsc_theme_v7') || 'classic',
   supaUrl: localStorage.getItem('bsc_supa_url') || 'https://vawipiicjikoegocezjl.supabase.co',
   supaKey: localStorage.getItem('bsc_supa_key') || '',
   supaOnline: false
 };
 
-let quizSession = { items: [], index: 0, correct: 0, answered: false, startTime: 0, selectedOrder: [] };
-let loadedPhotoSrc = '';
+let quizSession = { items: [], index: 0, correct: 0, answered: false, startTime: 0 };
+let queuedPhotos = [];
 
 window.addEventListener('DOMContentLoaded', async () => {
-  const savedQ = localStorage.getItem('bsc_questions_v6');
+  applyTheme(state.theme);
+
+  const savedQ = localStorage.getItem('bsc_questions_v7');
   state.questions = savedQ ? JSON.parse(savedQ).filter(q => !isAmbiguousQuestion(q)) : buildCleanBank();
   if (!state.questions.length) state.questions = buildCleanBank();
-  localStorage.setItem('bsc_questions_v6', JSON.stringify(state.questions));
+  localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions));
 
-  const savedHist = localStorage.getItem('bsc_history_v6');
+  const savedHist = localStorage.getItem('bsc_history_v7');
   state.history = savedHist ? JSON.parse(savedHist) : [];
 
-  const savedStud = localStorage.getItem('bsc_students_v6');
+  const savedStud = localStorage.getItem('bsc_students_v7');
   if (savedStud) state.students = JSON.parse(savedStud);
 
-  const savedSubs = localStorage.getItem('bsc_subjects_v6');
+  const savedSubs = localStorage.getItem('bsc_subjects_v7');
   if (savedSubs) state.subjects = JSON.parse(savedSubs);
 
   document.getElementById('cfgSupaUrl').value = state.supaUrl;
   document.getElementById('cfgSupaKey').value = state.supaKey;
 
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
   refreshAllUI();
   if (state.supaKey) await checkAndPullSupabase('');
 });
+
+function applyTheme(themeId) {
+  state.theme = themeId || 'classic';
+  localStorage.setItem('bsc_theme_v7', state.theme);
+  if (state.theme === 'classic') {
+    document.body.removeAttribute('data-theme');
+  } else {
+    document.body.setAttribute('data-theme', state.theme);
+  }
+  document.querySelectorAll('.theme-card').forEach(card => {
+    card.classList.toggle('active', card.dataset.themeId === state.theme);
+  });
+}
 
 function refreshAllUI() {
   document.getElementById('statQuestions').textContent = state.questions.length.toLocaleString('id-ID');
@@ -819,7 +912,7 @@ function refreshAllUI() {
 function cleanAmbiguousQuestions() {
   const before = state.questions.length;
   state.questions = state.questions.filter(q => !isAmbiguousQuestion(q));
-  localStorage.setItem('bsc_questions_v6', JSON.stringify(state.questions));
+  localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions));
   refreshAllUI();
   alert(`Selesai! Dihapus ${before - state.questions.length} soal tidak jelas/ambigu. Sisa ${state.questions.length} soal bersih.`);
 }
@@ -834,7 +927,7 @@ function addCustomSubject() {
       skill_id: val.slice(0, 3).toUpperCase() + '-' + (state.skills.length + 1),
       subject: val, domain: 'Materi Bab Baru', name: `Pemahaman Materi ${val} Kelas 2`
     });
-    localStorage.setItem('bsc_subjects_v6', JSON.stringify(state.subjects));
+    localStorage.setItem('bsc_subjects_v7', JSON.stringify(state.subjects));
   }
   inp.value = '';
   refreshAllUI();
@@ -848,72 +941,97 @@ function switchView(viewName) {
   const titles = {
     dashboard:'Dashboard', quiz:'Latihan Interaktif', generator:'Generator Foto & Materi',
     print:'Generator Lembar Cetak', history:'Riwayat Belajar', skills:'Katalog Keterampilan',
-    bank:'Bank Soal', students:'Data Siswa', settings:'Pengaturan & Cloud'
+    bank:'Bank Soal', students:'Data Siswa', theme:'Ubah Thema', settings:'Pengaturan & Cloud'
   };
   document.getElementById('topbarTitle').textContent = titles[viewName] || 'Dashboard';
   document.getElementById('sidebar').classList.remove('open');
 }
 
-// ================= FOTO OCR & SOAL BERGAMBAR =================
-function handlePhotoOCR(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    loadedPhotoSrc = ev.target.result;
-    const img = document.getElementById('ocrPreviewImg');
-    img.src = loadedPhotoSrc;
-    img.classList.remove('hidden');
-    runOcrOnLoadedImage();
-  };
-  reader.readAsDataURL(file);
-}
+async function handleMultiFilesUpload(e) {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  const statusEl = document.getElementById('multiUploadStatus');
+  const stripEl = document.getElementById('uploadedPreviewStrip');
+  queuedPhotos = [];
+  stripEl.innerHTML = '';
 
-async function runOcrOnLoadedImage() {
-  if (!loadedPhotoSrc) return alert('Pilih atau potret foto buku terlebih dahulu.');
-  const statusEl = document.getElementById('ocrStatusText');
-  statusEl.textContent = '⏳ Sedang membaca tulisan dari foto...';
-  try {
-    const worker = await Tesseract.createWorker('ind+eng');
-    const ret = await worker.recognize(loadedPhotoSrc);
-    await worker.terminate();
-    const cleanText = (ret.data.text || '').replace(/\n{3,}/g, '\n\n').trim();
-    const ta = document.getElementById('genMaterialText');
-    ta.value = ta.value ? ta.value + '\n\n' + cleanText : cleanText;
-    statusEl.textContent = '✅ Teks foto terbaca! Silakan rapikan jika perlu lalu buat soal.';
-  } catch (err) {
-    statusEl.textContent = '⚠️ Gagal baca OCR: ' + err.message;
+  let extractedText = [];
+  for (const file of files) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (file.type.startsWith('image/')) {
+      const dataUrl = await readFileAsDataURL(file);
+      queuedPhotos.push({ name: file.name, dataUrl });
+      stripEl.innerHTML += `<div class="thumb-item"><img src="${dataUrl}" alt="${file.name}" /><div>${file.name}</div></div>`;
+    } else if (ext === 'pdf') {
+      statusEl.textContent = `⏳ Membaca PDF ${file.name}...`;
+      const pdfText = await extractTextFromPDF(file);
+      if (pdfText) extractedText.push(pdfText);
+      stripEl.innerHTML += `<div class="thumb-item"><div style="padding:18px 8px;text-align:center;font-weight:700;">📄 PDF</div><div>${file.name}</div></div>`;
+    } else {
+      const txt = await readFileAsText(file);
+      if (txt) extractedText.push(txt);
+      stripEl.innerHTML += `<div class="thumb-item"><div style="padding:18px 8px;text-align:center;font-weight:700;">📝 ${ext.toUpperCase()}</div><div>${file.name}</div></div>`;
+    }
   }
+
+  if (extractedText.length) {
+    const ta = document.getElementById('genMaterialText');
+    ta.value = (ta.value ? ta.value + '\n' : '') + extractedText.join('\n');
+  }
+
+  statusEl.textContent = `${files.length} file dimuat (${queuedPhotos.length} foto siap OCR).`;
 }
 
-function createSingleImageQuestion() {
-  if (!loadedPhotoSrc) return alert('Unggah atau potret gambar terlebih dahulu.');
-  const subject = document.getElementById('genSubject').value;
-  const chapter = document.getElementById('genChapter').value.trim() || 'Soal Bergambar';
-  const ans = document.getElementById('genCustomAnswer').value.trim() || 'Sesuai gambar';
-  const matchedSkill = state.skills.find(s => s.subject === subject)?.skill_id || 'MTH-11';
-  const q = {
-    id: `IMG-USR-${Date.now()}`,
-    skill_id: matchedSkill,
-    subject,
-    q_type: 'MCQ',
-    difficulty: 'Mudah',
-    visualImg: loadedPhotoSrc,
-    prompt: `[${chapter}] Perhatikan gambar berikut dan pilih jawaban yang tepat:`,
-    options: [ans, 'Pilihan lain A', 'Pilihan lain B', 'Pilihan lain C'],
-    answer: ans,
-    explain: `Jawaban yang tepat berdasarkan gambar (${chapter}) adalah "${ans}".`
-  };
-  state.questions = [q, ...state.questions];
-  localStorage.setItem('bsc_questions_v6', JSON.stringify(state.questions));
-  refreshAllUI();
-  document.getElementById('genResultMsg').textContent = `✅ Soal bergambar "${chapter}" berhasil ditambahkan ke Bank Soal!`;
+function readFileAsDataURL(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
 }
 
-function testCustomAudio() {
-  const phrase = document.getElementById('genAudioPhrase').value.trim();
-  if (!phrase) return alert('Isi teks pelafalan Bahasa Inggris terlebih dahulu.');
-  speakText(phrase, 0.85);
+function readFileAsText(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.onerror = rej;
+    r.readAsText(file);
+  });
+}
+
+async function extractTextFromPDF(file) {
+  if (!window.pdfjsLib) return '';
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  let all = [];
+  for (let p = 1; p <= Math.min(pdf.numPages, 15); p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    const str = content.items.map(it => it.str).join(' ').trim();
+    if (str) all.push(str);
+  }
+  return all.join('\n');
+}
+
+async function processQueuedPhotosOCR() {
+  if (!queuedPhotos.length) return alert('Unggah satu atau beberapa foto terlebih dahulu.');
+  const statusEl = document.getElementById('multiUploadStatus');
+  statusEl.textContent = `⏳ Membaca ${queuedPhotos.length} foto dengan OCR...`;
+  const worker = await Tesseract.createWorker('ind+eng');
+  let combined = [];
+  for (let i = 0; i < queuedPhotos.length; i++) {
+    statusEl.textContent = `⏳ OCR foto ${i + 1} dari ${queuedPhotos.length}...`;
+    const ret = await worker.recognize(queuedPhotos[i].dataUrl);
+    const clean = (ret.data.text || '').split('\n').map(s => s.trim()).filter(s => s.length > 3).join('\n');
+    if (clean) combined.push(clean);
+  }
+  await worker.terminate();
+  if (combined.length) {
+    const ta = document.getElementById('genMaterialText');
+    ta.value = (ta.value ? ta.value + '\n' : '') + combined.join('\n');
+  }
+  statusEl.textContent = `✅ Selesai OCR ${queuedPhotos.length} foto!`;
 }
 
 function speakText(text, rate = 0.85) {
@@ -925,7 +1043,6 @@ function speakText(text, rate = 0.85) {
   window.speechSynthesis.speak(u);
 }
 
-// ================= EKSPOR .TXT & .CSV =================
 function triggerDownload(filename, content, mimeType) {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
@@ -948,7 +1065,6 @@ function downloadQuestionsCsv() {
   triggerDownload('bank-soal-banafsha.csv', [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
 }
 
-// ================= SUPABASE REST API =================
 async function supaFetch(path, options = {}) {
   const cleanUrl = (state.supaUrl || '').trim().replace(/\/$/, '');
   const cleanKey = (state.supaKey || '').trim();
@@ -990,7 +1106,7 @@ async function checkAndPullSupabase(customMsgTargetId = 'supaTestMsg') {
       const mapById = new Map(state.questions.map(q => [q.id, q]));
       mapped.forEach(q => mapById.set(q.id, q));
       state.questions = Array.from(mapById.values());
-      localStorage.setItem('bsc_questions_v6', JSON.stringify(state.questions));
+      localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions));
       refreshAllUI();
     }
     if (msgEl) msgEl.textContent = `✅ Terhubung ke Supabase! (${remoteQ.length} soal di cloud)`;
@@ -1038,7 +1154,6 @@ async function syncAllToSupabase() {
   }
 }
 
-// ================= KUIS INTERAKTIF =================
 function setQuickCount(n) { document.getElementById('quizCountInput').value = n; }
 function filterSkillDropdown() {
   const sub = document.getElementById('quizSubjectSelect').value;
@@ -1074,7 +1189,7 @@ function startQuizSession() {
     (diff === 'ALL' || q.difficulty === diff)
   );
   if (!pool.length) return alert('Belum ada soal bersih untuk filter tersebut.');
-  quizSession = { items: shuffle(pool).slice(0, count), index: 0, correct: 0, answered: false, startTime: Date.now(), selectedOrder: [] };
+  quizSession = { items: shuffle(pool).slice(0, count), index: 0, correct: 0, answered: false, startTime: Date.now() };
   document.getElementById('quizSetupCard').classList.add('hidden');
   document.getElementById('quizSummaryCard').classList.add('hidden');
   document.getElementById('quizStageCard').classList.remove('hidden');
@@ -1084,7 +1199,6 @@ function startQuizSession() {
 function renderCurrentQuestion() {
   const q = quizSession.items[quizSession.index];
   quizSession.answered = false;
-  quizSession.selectedOrder = [];
   document.getElementById('qProgressLabel').textContent = `Soal ${quizSession.index + 1} dari ${quizSession.items.length}`;
   document.getElementById('qSkillBadge').textContent = `${q.subject} • ${q.skill_id} (${q.difficulty || 'Sedang'})`;
   document.getElementById('qProgressBar').style.width = `${((quizSession.index + 1) / quizSession.items.length) * 100}%`;
@@ -1094,7 +1208,7 @@ function renderCurrentQuestion() {
   const audioBox = document.getElementById('qAudioBox');
   if (q.audio) {
     audioBox.classList.remove('hidden');
-    document.getElementById('qPronounceHint').textContent = `Teks suara: "${q.audio}"`;
+    document.getElementById('qPronounceHint').textContent = `Pelafalan: "${q.audio}"`;
   } else {
     audioBox.classList.add('hidden');
   }
@@ -1172,7 +1286,7 @@ async function finishQuizSession() {
   const sub = document.getElementById('quizSubjectSelect').value;
   const rec = { date: new Date().toISOString().slice(0, 10), student, topic: sub === 'ALL' ? 'Campuran Kelas 2 SD' : sub, correct: `${quizSession.correct}/${total}`, score: pct };
   state.history.unshift(rec);
-  localStorage.setItem('bsc_history_v6', JSON.stringify(state.history));
+  localStorage.setItem('bsc_history_v7', JSON.stringify(state.history));
   if (state.supaOnline) {
     supaFetch('quiz_attempts', { method: 'POST', body: JSON.stringify({ student_name: student, subject: sub, total_questions: total, correct_count: quizSession.correct, score_pct: pct, duration_sec: dur }) }).catch(() => {});
   }
@@ -1191,27 +1305,15 @@ function resetQuizUI() {
   document.getElementById('quizSetupCard').classList.remove('hidden');
 }
 
-// ================= GENERATOR BERSIH (TANPA POTONGAN ACAK) =================
-function loadTextFile(e) {
-  const f = e.target.files[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = ev => document.getElementById('genMaterialText').value = ev.target.result;
-  r.readAsText(f);
-}
-
-function generateFromMaterial() {
+function generateUnifiedQuestions() {
   const subject = document.getElementById('genSubject').value;
   const chapter = document.getElementById('genChapter').value.trim() || 'Materi Bab Baru';
-  const mode = document.getElementById('genModeSelect').value;
-  const target = parseInt(document.getElementById('genTargetCount').value) || 25;
+  const target = parseInt(document.getElementById('genTargetCount').value) || 24;
   const raw = document.getElementById('genMaterialText').value.trim();
-  const audioPhrase = document.getElementById('genAudioPhrase').value.trim();
-  const customAns = document.getElementById('genCustomAnswer').value.trim();
 
   const lines = raw.split(/\n+/).map(l => l.trim()).filter(l => l.length >= 4);
-  if (!lines.length && !audioPhrase) {
-    return alert('Ketik kalimat materi yang jelas (misal: "Apple artinya apel") atau isi teks pelafalan Bahasa Inggris.');
+  if (!lines.length && !queuedPhotos.length) {
+    return alert('Unggah foto/PDF/TXT/CSV atau ketik ringkasan materi terlebih dahulu.');
   }
 
   const matchedSkill = state.skills.find(s => s.subject === subject)?.skill_id || 'IND-01';
@@ -1219,52 +1321,55 @@ function generateFromMaterial() {
   const created = [];
 
   for (let i = 0; i < target; i++) {
-    const line = lines[i % Math.max(1, lines.length)] || `${audioPhrase} = ${customAns || 'Latihan Pelafalan'}`;
+    const line = lines.length ? lines[i % lines.length] : `Kosakata ${subject} bagian ${i + 1}`;
     const pairMatch = line.match(/^(.+?)\s*(?:artinya|=|:|-)\s*(.+)$/i);
+    const leftTerm = pairMatch ? pairMatch[1].trim() : line;
+    const rightTerm = pairMatch ? pairMatch[2].trim() : 'Benar';
 
+    const modality = i % 3;
     let prompt = '';
     let answer = '';
     let options = [];
     let audio = null;
     let visualSvg = null;
+    let visualImg = null;
 
-    if (mode === 'AUDIO' || subject === 'English') {
-      const speakWord = pairMatch ? pairMatch[1].trim() : (audioPhrase || line);
-      const meaning = customAns || (pairMatch ? pairMatch[2].trim() : line);
-      audio = speakWord;
-      answer = meaning;
-      prompt = `Dengarkan pelafalan "${speakWord}" lalu pilih arti atau jawaban yang tepat:`;
-      options = Array.from(new Set([meaning, 'Pilihan A', 'Pilihan B', 'Pilihan C']));
-    } else if (pairMatch) {
-      const kiri = pairMatch[1].trim();
-      const kanan = pairMatch[2].trim();
-      prompt = `[${chapter}] Apa arti atau pasangan yang tepat untuk "${kiri}"?`;
-      answer = kanan;
-      const otherLines = lines.map(x => {
-        const m = x.match(/^(.+?)\s*(?:artinya|=|:|-)\s*(.+)$/i);
-        return m ? m[2].trim() : null;
-      }).filter(x => x && x !== kanan);
-      options = Array.from(new Set([kanan, ...otherLines, 'Tidak ada di materi', 'Semua salah'])).slice(0, 4);
+    if (modality === 1) {
+      if (queuedPhotos.length) {
+        visualImg = queuedPhotos[i % queuedPhotos.length].dataUrl;
+      } else {
+        visualSvg = VISUAL_SVGS[svgKeys[i % svgKeys.length]];
+      }
+      prompt = `[${chapter}] Perhatikan gambar berikut dan pilih jawaban yang tepat untuk "${leftTerm}":`;
+      answer = rightTerm;
+      options = Array.from(new Set([rightTerm, 'Pilihan lain A', 'Pilihan lain B', 'Pilihan lain C']));
+    } else if (modality === 2 || subject === 'English') {
+      audio = leftTerm;
+      prompt = `[${chapter}] Dengarkan pelafalan suara berikut lalu pilih jawaban yang sesuai:`;
+      answer = rightTerm;
+      options = Array.from(new Set([rightTerm, 'Arti A', 'Arti B', 'Arti C']));
     } else {
-      prompt = `[${chapter}] Benar atau Salah pernyataan berikut: "${line}"?`;
-      answer = 'Benar';
-      options = ['Benar', 'Salah'];
-    }
-
-    if (mode === 'IMAGE') {
-      visualSvg = VISUAL_SVGS[svgKeys[i % svgKeys.length]];
+      if (pairMatch) {
+        prompt = `[${chapter}] Apa arti atau pasangan yang tepat dari "${leftTerm}"?`;
+        answer = rightTerm;
+        options = Array.from(new Set([rightTerm, 'Jawaban alternatif 1', 'Jawaban alternatif 2', 'Jawaban alternatif 3']));
+      } else {
+        prompt = `[${chapter}] Benar atau Salah pernyataan berikut: "${line}"?`;
+        answer = 'Benar';
+        options = ['Benar', 'Salah'];
+      }
     }
 
     created.push({
-      id: `GEN-CLN-${Date.now()}-${i}`,
+      id: `UNI-${Date.now()}-${i}`,
       skill_id: matchedSkill,
       subject,
       q_type: options.length === 2 ? 'TF' : 'MCQ',
-      difficulty: i % 3 === 0 ? 'Sedang' : 'Mudah',
+      difficulty: i % 4 === 0 ? 'HOTS' : (i % 2 === 0 ? 'Sedang' : 'Mudah'),
       prompt,
       audio,
       visualSvg,
-      visualImg: mode === 'IMAGE' && loadedPhotoSrc ? loadedPhotoSrc : null,
+      visualImg,
       options,
       answer,
       explain: `Berdasarkan materi "${chapter}", jawaban yang benar adalah "${answer}".`
@@ -1272,25 +1377,11 @@ function generateFromMaterial() {
   }
 
   state.questions = [...created, ...state.questions];
-  localStorage.setItem('bsc_questions_v6', JSON.stringify(state.questions));
+  localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions));
   refreshAllUI();
-  document.getElementById('genResultMsg').textContent = `✅ Berhasil membuat ${created.length} soal jelas (${subject} - ${chapter})!`;
+  document.getElementById('genResultMsg').textContent = `✅ Berhasil membuat ${created.length} soal terpadu (teks, gambar & suara) untuk ${subject} (${chapter})!`;
 }
 
-function generateVisualAndAudioPack() {
-  const pack = [
-    { id:`PK-IMG-${Date.now()}-1`, skill_id:'MTH-09', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.half, prompt:'Perhatikan gambar lingkaran. Berapa bagian yang berwarna biru?', options:['1/2 (setengah)','1/4 (seperempat)','3/4','1 utuh'], answer:'1/2 (setengah)', explain:'Lingkaran terbagi dua sama rata dan satu bagian biru bernilai 1/2.' },
-    { id:`PK-IMG-${Date.now()}-2`, skill_id:'MTH-11', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.triangle, prompt:'Gambar bangun datar di atas memiliki berapa sisi?', options:['3 sisi','4 sisi','2 sisi','5 sisi'], answer:'3 sisi', explain:'Segitiga memiliki 3 sisi.' },
-    { id:`PK-AUD-${Date.now()}-3`, skill_id:'ENG-U3-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'Blue', prompt:'Dengarkan pengucapan kata "Blue" lalu pilih artinya:', options:['Biru','Merah','Kuning','Hijau'], answer:'Biru', explain:'"Blue" diucapkan /bluː/ dan artinya Biru.' },
-    { id:`PK-AUD-${Date.now()}-4`, skill_id:'ENG-U2-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'Open your book', prompt:'Dengarkan kalimat "Open your book". Apa artinya?', options:['Buka bukumu','Tutup pintumu','Duduklah','Berdirilah'], answer:'Buka bukumu', explain:'"Open your book" artinya buka bukumu.' }
-  ];
-  state.questions = [...pack, ...state.questions];
-  localStorage.setItem('bsc_questions_v6', JSON.stringify(state.questions));
-  refreshAllUI();
-  document.getElementById('genResultMsg').textContent = '✅ Paket soal bergambar & pelafalan English berhasil ditambahkan!';
-}
-
-// ================= CETAK & TABEL =================
 function renderPrintableSheet() {
   const sub = document.getElementById('printSubject').value;
   const cnt = parseInt(document.getElementById('printCount').value) || 10;
@@ -1315,8 +1406,10 @@ function renderBankTable() {
   const sub = document.getElementById('bankFilterSub').value;
   const filtered = state.questions.filter(q => sub === 'ALL' || q.subject === sub);
   document.getElementById('bankTableBody').innerHTML = filtered.slice(0, 100).map(q => {
-    const media = (q.visualImg || q.visualSvg) ? (q.audio ? '🖼️ + 🔊' : '🖼️ Gambar') : (q.audio ? '🔊 Suara' : 'Teks');
-    return `<tr><td><small>${q.id}</small></td><td><span class="badge b-blue">${q.skill_id}</span></td><td>${media}</td><td>${q.prompt}</td><td><strong>${q.answer}</strong></td></tr>`;
+    const hasVis = Boolean(q.visualImg || q.visualSvg);
+    const hasAud = Boolean(q.audio);
+    const modeLabel = hasVis && hasAud ? '🖼️ Gambar + 🔊 Suara' : (hasVis ? '🖼️ Gambar' : (hasAud ? '🔊 Suara' : '📝 Teks'));
+    return `<tr><td><small>${q.id}</small></td><td><span class="badge b-blue">${q.skill_id}</span></td><td>${modeLabel}</td><td>${q.prompt}</td><td><strong>${q.answer}</strong></td></tr>`;
   }).join('');
 }
 
@@ -1332,7 +1425,7 @@ function addStudent() {
   const name = document.getElementById('newStudentName').value.trim();
   if (!name) return;
   state.students.push(name);
-  localStorage.setItem('bsc_students_v6', JSON.stringify(state.students));
+  localStorage.setItem('bsc_students_v7', JSON.stringify(state.students));
   document.getElementById('newStudentName').value = '';
   refreshAllUI();
 }
