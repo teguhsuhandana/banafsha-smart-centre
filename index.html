@@ -771,7 +771,69 @@ const CLEAN_SEED_QUESTIONS = [
   { id:'Q-M12-2', skill_id:'MTH-12', subject:'Matematika', q_type:'NUM', difficulty:'Sedang', prompt:'Di kelas 2 ada 14 siswa laki-laki dan 12 siswa perempuan. Berapa jumlah seluruh siswa?', options:[], answer:'26', explain:'14 + 12 = 26 siswa.' },
   { id:'Q-IND-1', skill_id:'IND-01', subject:'Bahasa Indonesia', q_type:'MCQ', difficulty:'Mudah', prompt:'Tanda baca yang tepat untuk mengakhiri kalimat tanya "Di mana bukumu?" adalah...', options:['Tanda tanya (?)','Tanda seru (!)','Tanda titik (.)','Tanda koma (,)'], answer:'Tanda tanya (?)', explain:'Kalimat tanya selalu diakhiri tanda tanya (?)' }
 ];
-
+const PRINTABLE_EXTRA_QUESTIONS = [
+  {
+    id: 'PRT-ENG-01', skill_id: 'ENG-U3-01', subject: 'English', q_type: 'MCQ', difficulty: 'Mudah',
+    prompt: 'What is the Indonesian meaning of the English word "Book"?',
+    options: ['Buku', 'Pensil', 'Penggaris', 'Tas'], answer: 'Buku',
+    explain: '"Book" dalam bahasa Indonesia berarti "Buku".', is_print_ready: true
+  },
+  {
+    id: 'PRT-ENG-02', skill_id: 'ENG-U3-01', subject: 'English', q_type: 'MCQ', difficulty: 'Mudah',
+    prompt: 'Which word means "Merah" in English?',
+    options: ['Red', 'Blue', 'Green', 'Yellow'], answer: 'Red',
+    explain: 'Warna "Merah" dalam bahasa Inggris adalah "Red".', is_print_ready: true
+  },
+  {
+    id: 'PRT-ENG-03', skill_id: 'ENG-U2-01', subject: 'English', q_type: 'MCQ', difficulty: 'Mudah',
+    prompt: 'A tool used to draw a straight line in class is a...',
+    options: ['Ruler', 'Milk', 'Mother', 'Apple'], answer: 'Ruler',
+    explain: '"Ruler" adalah penggaris yang digunakan untuk mengukur atau membuat garis lurus.', is_print_ready: true
+  },
+  {
+    id: 'PRT-ENG-04', skill_id: 'ENG-U1-01', subject: 'English', q_type: 'TF', difficulty: 'Mudah',
+    prompt: 'True or False: "Mother" means "Ibu" in Indonesian.',
+    options: ['Benar', 'Salah'], answer: 'Benar',
+    explain: '"Mother" berarti "Ibu", sehingga pernyataan tersebut Benar.', is_print_ready: true
+  },
+  {
+    id: 'PRT-ENG-05', skill_id: 'ENG-U4-01', subject: 'English', q_type: 'MCQ', difficulty: 'Sedang',
+    prompt: 'Complete the polite sentence: "Can I have a _____, please?" (pencil)',
+    options: ['pencil', 'yellow', 'water', 'red'], answer: 'pencil',
+    explain: 'Kalimat permintaan sopan yang tepat adalah "Can I have a pencil, please?".', is_print_ready: true
+  },
+  {
+    id: 'PRT-SEN-01', skill_id: 'SEN-01', subject: 'Seni & Budaya', q_type: 'MCQ', difficulty: 'Mudah',
+    prompt: 'Berikut ini yang termasuk warna primer (warna dasar) dalam seni rupa adalah...',
+    options: ['Merah, Kuning, Biru', 'Hijau, Ungu, Jingga', 'Hitam, Putih, Abu-abu', 'Cokelat, Krem, Emas'],
+    answer: 'Merah, Kuning, Biru',
+    explain: 'Warna primer terdiri dari merah, kuning, dan biru.', is_print_ready: true
+  },
+  {
+    id: 'PRT-SEN-02', skill_id: 'SEN-01', subject: 'Seni & Budaya', q_type: 'MCQ', difficulty: 'Mudah',
+    prompt: 'Jika warna kuning dicampur dengan warna biru, warna baru yang terbentuk adalah...',
+    options: ['Hijau', 'Ungu', 'Merah muda', 'Putih'], answer: 'Hijau',
+    explain: 'Campuran warna kuning dan biru menghasilkan warna hijau.', is_print_ready: true
+  },
+  {
+    id: 'PRT-SEN-03', skill_id: 'SEN-01', subject: 'Seni & Budaya', q_type: 'MCQ', difficulty: 'Mudah',
+    prompt: 'Alat yang paling tepat digunakan untuk mewarnai gambar dengan krayon di atas kertas adalah...',
+    options: ['Krayon', 'Gunting', 'Penggaris besi', 'Lem kayu'], answer: 'Krayon',
+    explain: 'Krayon digunakan untuk menggoreskan warna pada media gambar seperti kertas.', is_print_ready: true
+  },
+  {
+    id: 'PRT-SEN-04', skill_id: 'SEN-01', subject: 'Seni & Budaya', q_type: 'TF', difficulty: 'Mudah',
+    prompt: 'Benar atau Salah: Pola garis berulang seperti zig-zag dan gelombang dapat membentuk motif hias.',
+    options: ['Benar', 'Salah'], answer: 'Benar',
+    explain: 'Unsur garis berulang seperti zig-zag atau gelombang sering dipakai pada motif hias.', is_print_ready: true
+  },
+  {
+    id: 'PRT-SEN-05', skill_id: 'SEN-01', subject: 'Seni & Budaya', q_type: 'MCQ', difficulty: 'Sedang',
+    prompt: 'Dalam bermain musik sederhana, tepukan tangan teratur yang berulang disebut...',
+    options: ['Irama', 'Ukuran', 'Peta', 'Timbangan'], answer: 'Irama',
+    explain: 'Irama adalah gerak atau bunyi teratur yang mengalir dalam musik.', is_print_ready: true
+  }
+];
 function isAmbiguousQuestion(q) {
   if (window.BanafshaEngine && typeof window.BanafshaEngine.isPlaceholderOrAmbiguous === "function") {
     if (window.BanafshaEngine.isPlaceholderOrAmbiguous(q)) return true;
@@ -786,7 +848,8 @@ function isAmbiguousQuestion(q) {
 }
 
 function buildCleanBank() {
-  const list = [...CLEAN_SEED_QUESTIONS];
+  const extraList = typeof PRINTABLE_EXTRA_QUESTIONS !== 'undefined' ? PRINTABLE_EXTRA_QUESTIONS : [];
+  const list = [...CLEAN_SEED_QUESTIONS, ...extraList];
   for (let n = 12; n <= 55; n++) {
     const pul = Math.floor(n / 10), sat = n % 10;
     const opts = Array.from(new Set([String(pul), String(sat), String(pul + 1), '0']));
@@ -914,10 +977,18 @@ function refreshAllUI() {
 
 function cleanAmbiguousQuestions() {
   const before = state.questions.length;
-  state.questions = state.questions.filter(q => !isAmbiguousQuestion(q));
+  let filtered = state.questions.filter(q => !isAmbiguousQuestion(q));
+
+  if (typeof PRINTABLE_EXTRA_QUESTIONS !== 'undefined' && Array.isArray(PRINTABLE_EXTRA_QUESTIONS)) {
+    const existingIds = new Set(filtered.map(q => q.id));
+    const missingExtras = PRINTABLE_EXTRA_QUESTIONS.filter(q => !existingIds.has(q.id));
+    filtered = [...missingExtras, ...filtered];
+  }
+
+  state.questions = filtered;
   localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions));
   refreshAllUI();
-  alert(`Selesai! Dihapus ${before - state.questions.length} soal tidak jelas/ambigu. Sisa ${state.questions.length} soal bersih.`);
+  alert(`Selesai! Dibersihkan ${Math.max(0, before - state.questions.length + (typeof PRINTABLE_EXTRA_QUESTIONS !== 'undefined' ? PRINTABLE_EXTRA_QUESTIONS.length : 0))} soal tidak jelas/ambigu & disiapkan soal cetak. Total: ${state.questions.length} soal.`);
 }
 
 function addCustomSubject() {
