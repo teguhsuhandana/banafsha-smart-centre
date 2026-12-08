@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BANAFSHA LEARNING CENTER — Kelas 2 SD</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --sidebar-bg: #0f172a;
@@ -130,6 +131,14 @@
       border-radius: 10px; font-size: 14px; font-family: inherit; background: #fff;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .ocr-box {
+      border: 2px dashed #93c5fd; background: #f8fafc;
+      border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .ocr-preview {
+      max-height: 200px; max-width: 100%; border-radius: 8px;
+      margin-top: 10px; border: 1px solid var(--border);
+    }
     .quiz-box { max-width: 760px; margin: 0 auto; }
     .progress-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 12px 0 20px; }
     .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
@@ -196,7 +205,7 @@
     <div class="nav-group">Menu Utama</div>
     <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">📊 Dashboard</button>
     <button class="nav-item" data-view="quiz" onclick="switchView('quiz')">✏️ Latihan Interaktif</button>
-    <button class="nav-item" data-view="generator" onclick="switchView('generator')">🤖 Generator Soal & Materi</button>
+    <button class="nav-item" data-view="generator" onclick="switchView('generator')">📷 Generator Foto & Materi</button>
     <button class="nav-item" data-view="print" onclick="switchView('print')">🖨️ Generator Lembar Cetak</button>
     <button class="nav-item" data-view="history" onclick="switchView('history')">🕒 Riwayat Belajar</button>
 
@@ -238,7 +247,7 @@
             <div class="stat-icon">📚</div>
           </div>
           <div class="card stat-card">
-            <div><div class="stat-label">Keterampilan</div><div class="stat-val" id="statSkills">21</div></div>
+            <div><div class="stat-label">Keterampilan</div><div class="stat-val" id="statSkills">22</div></div>
             <div class="stat-icon">🎯</div>
           </div>
           <div class="card stat-card">
@@ -281,9 +290,9 @@
                 <p>Lihat & tambah soal</p>
               </button>
               <button class="quick-card" onclick="switchView('generator')">
-                <div style="font-size:22px;">🤖</div>
-                <h4>Generator Materi</h4>
-                <p>Buat ratusan soal bab</p>
+                <div style="font-size:22px;">📷</div>
+                <h4>Foto ke Materi & Soal</h4>
+                <p>Potret buku & buat soal</p>
               </button>
             </div>
           </div>
@@ -310,13 +319,7 @@
             </div>
             <div>
               <label>Mata Pelajaran</label>
-              <select id="quizSubjectSelect" onchange="filterSkillDropdown()">
-                <option value="ALL">Semua Mata Pelajaran</option>
-                <option value="Matematika">Matematika (CP Fase A)</option>
-                <option value="English">English (CEFR Pre-A1)</option>
-                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-                <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
-              </select>
+              <select id="quizSubjectSelect" onchange="filterSkillDropdown()"></select>
             </div>
             <div>
               <label>Topik / Keterampilan</label>
@@ -387,24 +390,24 @@
         </div>
       </section>
 
+      <!-- GENERATOR FOTO / GAMBAR + MATERI + EKSPOR TXT/CSV -->
       <section id="view-generator" class="hidden">
         <div class="card">
-          <h2>Generator Soal Otomatis dari Materi Bab / Buku</h2>
-          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Tempel ringkasan materi bab buku pelajaran (atau unggah file .txt/.csv) untuk menghasilkan puluhan hingga ratusan soal variatif secara instan.</p>
+          <h2>Generator Foto Buku, Materi Bab & Ekspor Ringan (.TXT / .CSV)</h2>
+          <p style="color:var(--muted);font-size:13.5px;margin-top:4px;">Potret atau unggah foto halaman buku pelajaran agar teks otomatis dibaca (OCR), simpan ringkasannya jadi file <strong>.TXT</strong> atau <strong>.CSV</strong> yang ringan, lalu buat puluhan hingga ratusan soal.</p>
 
           <div class="form-grid mt-4">
             <div>
-              <label>Mata Pelajaran</label>
-              <select id="genSubject">
-                <option value="Matematika">Matematika</option>
-                <option value="English">English</option>
-                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-                <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
-              </select>
+              <label>Mata Pelajaran (Bisa Tambah Mapel Baru)</label>
+              <div style="display:flex;gap:6px;">
+                <select id="genSubject"></select>
+                <input type="text" id="newSubjectInput" placeholder="Mapel baru..." style="max-width:130px;" />
+                <button class="btn btn-outline btn-sm" onclick="addCustomSubject()">+</button>
+              </div>
             </div>
             <div>
-              <label>Judul Bab / Topik</label>
-              <input type="text" id="genChapter" placeholder="Contoh: Bab 3 - Perkalian & Pembagian Dasar" />
+              <label>Judul Bab / Topik Baru</label>
+              <input type="text" id="genChapter" placeholder="Contoh: Bab 4 - Makhluk Hidup & Lingkungan" />
             </div>
             <div>
               <label>Target Jumlah Soal Dibuat</label>
@@ -417,14 +420,29 @@
             </div>
           </div>
 
+          <!-- UPLOAD / POTRET FOTO BUKU -->
+          <div class="ocr-box">
+            <label>📷 Potret atau Upload Foto Halaman Buku / Catatan (JPG, PNG, WEBP):</label>
+            <input type="file" id="genPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoOCR(event)" />
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn btn-outline btn-sm" id="btnRunOcr" onclick="runOcrOnLoadedImage()">🔍 Baca Teks dari Foto (OCR)</button>
+              <span id="ocrStatusText" style="font-size:12.5px;font-weight:700;color:var(--primary);"></span>
+            </div>
+            <img id="ocrPreviewImg" class="ocr-preview hidden" alt="Pratinjau Foto Buku" />
+          </div>
+
           <div class="mt-2">
-            <label>Upload File Materi (.txt / .csv) atau Ketik/Tempel Teks Materi di Bawah:</label>
-            <input type="file" id="genFileInput" accept=".txt,.csv,.md" onchange="loadTextFile(event)" style="margin-bottom:10px;" />
-            <textarea id="genMaterialText" rows="6" placeholder="Tempel materi pelajaran kelas 2 SD di sini..."></textarea>
+            <div class="row-between" style="margin-bottom:6px;">
+              <label style="margin:0;">Teks Materi (Hasil Baca Foto, Upload .TXT/.CSV, atau Ketikan):</label>
+              <input type="file" id="genFileInput" accept=".txt,.csv,.md" onchange="loadTextFile(event)" style="width:auto;padding:5px 8px;font-size:12px;" />
+            </div>
+            <textarea id="genMaterialText" rows="7" placeholder="Hasil bacaan foto buku atau materi pelajaran akan muncul di sini. Anda juga bisa mengetik langsung materi per bab..."></textarea>
           </div>
 
           <div class="mt-3" style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="generateFromMaterial()">✨ Analisa Materi & Buat Soal Sekarang</button>
+            <button class="btn btn-success" onclick="downloadMaterialTxt()">📄 Simpan Materi ke .TXT</button>
+            <button class="btn btn-outline" onclick="downloadQuestionsCsv()">📊 Simpan Soal ke .CSV</button>
             <button class="btn btn-outline" onclick="generateMathEnglishBulk()">⚡ Tambah +200 Soal Matematika Otomatis</button>
           </div>
           <div id="genResultMsg" class="mt-3" style="font-weight:700;color:var(--success);"></div>
@@ -437,13 +455,7 @@
           <div class="form-grid mt-3">
             <div>
               <label>Mata Pelajaran</label>
-              <select id="printSubject">
-                <option value="ALL">Semua Mapel</option>
-                <option value="Matematika">Matematika</option>
-                <option value="English">English</option>
-                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-                <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
-              </select>
+              <select id="printSubject"></select>
             </div>
             <div>
               <label>Jumlah Soal Cetak</label>
@@ -502,14 +514,9 @@
         <div class="card">
           <div class="row-between">
             <h2>Bank Soal Terdaftar (<span id="bankTotalLabel">0</span> Soal)</h2>
-            <div style="display:flex;gap:8px;">
-              <select id="bankFilterSub" onchange="renderBankTable()" style="width:auto;">
-                <option value="ALL">Semua Mapel</option>
-                <option value="Matematika">Matematika</option>
-                <option value="English">English</option>
-                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-                <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
-              </select>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="bankFilterSub" onchange="renderBankTable()" style="width:auto;"></select>
+              <button class="btn btn-outline btn-sm" onclick="downloadQuestionsCsv()">📊 Export CSV</button>
               <button class="btn btn-primary btn-sm" onclick="syncAllToSupabase()">☁️ Sinkronkan ke Supabase</button>
             </div>
           </div>
@@ -587,7 +594,8 @@ const DEFAULT_SKILLS = [
   { skill_id:'ENG-U3-01', subject:'English', domain:'Unit 3: Colours & Numbers', name:'Warna & Angka 1-20 (Listen & Match)' },
   { skill_id:'ENG-U4-01', subject:'English', domain:'Unit 4: Food & Daily Life', name:'Makanan & Aktivitas Harian (Everyday Phrases)' },
   { skill_id:'IND-01', subject:'Bahasa Indonesia', domain:'Membaca & Kosakata', name:'Pemahaman Bacaan & Tanda Baca Kelas 2' },
-  { skill_id:'PPK-01', subject:'Pendidikan Pancasila', domain:'Pancasila & Aturan', name:'Simbol Sila Pancasila & Aturan di Rumah/Sekolah' }
+  { skill_id:'PPK-01', subject:'Pendidikan Pancasila', domain:'Pancasila & Aturan', name:'Simbol Sila Pancasila & Aturan di Rumah/Sekolah' },
+  { skill_id:'SEN-01', subject:'Seni & Budaya', domain:'Karya & Bunyi', name:'Warna Primer, Bentuk & Irama Sederhana' }
 ];
 
 const SEED_QUESTIONS = [
@@ -607,8 +615,7 @@ const SEED_QUESTIONS = [
 function buildProceduralBank() {
   const list = [...SEED_QUESTIONS];
   for (let n = 12; n <= 71; n++) {
-    const pul = Math.floor(n / 10);
-    const sat = n % 10;
+    const pul = Math.floor(n / 10), sat = n % 10;
     list.push({
       id: `GEN-M02-${n}`, skill_id: 'MTH-02', subject: 'Matematika', q_type: 'MCQ', difficulty: 'Mudah',
       prompt: `Pada bilangan ${n}, angka yang menempati nilai puluhan adalah...`,
@@ -628,9 +635,7 @@ function buildProceduralBank() {
     });
   }
   for (let i = 1; i <= 70; i++) {
-    const a = 26 + (i % 35);
-    const b = 17 + ((i * 7) % 28);
-    const ans = a + b;
+    const a = 26 + (i % 35), b = 17 + ((i * 7) % 28), ans = a + b;
     list.push({
       id: `GEN-M05-${i}`, skill_id: 'MTH-05', subject: 'Matematika', q_type: 'MCQ', difficulty: 'Sedang',
       prompt: `Hitung hasil penjumlahan: ${a} + ${b} = ...`,
@@ -655,6 +660,7 @@ function buildProceduralBank() {
 
 let state = {
   skills: DEFAULT_SKILLS,
+  subjects: ['Matematika', 'English', 'Bahasa Indonesia', 'Pendidikan Pancasila', 'Seni & Budaya'],
   questions: [],
   students: ['Banafsha'],
   activeStudent: 'Banafsha',
@@ -665,17 +671,21 @@ let state = {
 };
 
 let quizSession = { items: [], index: 0, correct: 0, answered: false, startTime: 0, selectedOrder: [] };
+let loadedPhotoSrc = '';
 
 window.addEventListener('DOMContentLoaded', async () => {
-  const savedQ = localStorage.getItem('bsc_questions_v4');
+  const savedQ = localStorage.getItem('bsc_questions_v5');
   state.questions = savedQ ? JSON.parse(savedQ) : buildProceduralBank();
-  if (!savedQ) localStorage.setItem('bsc_questions_v4', JSON.stringify(state.questions));
+  if (!savedQ) localStorage.setItem('bsc_questions_v5', JSON.stringify(state.questions));
 
-  const savedHist = localStorage.getItem('bsc_history_v4');
+  const savedHist = localStorage.getItem('bsc_history_v5');
   state.history = savedHist ? JSON.parse(savedHist) : [];
 
-  const savedStud = localStorage.getItem('bsc_students_v4');
+  const savedStud = localStorage.getItem('bsc_students_v5');
   if (savedStud) state.students = JSON.parse(savedStud);
+
+  const savedSubs = localStorage.getItem('bsc_subjects_v5');
+  if (savedSubs) state.subjects = JSON.parse(savedSubs);
 
   document.getElementById('cfgSupaUrl').value = state.supaUrl;
   document.getElementById('cfgSupaKey').value = state.supaKey;
@@ -701,6 +711,13 @@ function refreshAllUI() {
     </div>
   `).join('');
 
+  // Dropdown Mata Pelajaran dinamis
+  const subOpts = state.subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+  document.getElementById('genSubject').innerHTML = subOpts;
+  document.getElementById('quizSubjectSelect').innerHTML = `<option value="ALL">Semua Mata Pelajaran</option>` + subOpts;
+  document.getElementById('printSubject').innerHTML = `<option value="ALL">Semua Mapel</option>` + subOpts;
+  document.getElementById('bankFilterSub').innerHTML = `<option value="ALL">Semua Mapel</option>` + subOpts;
+
   document.getElementById('quizStudentSelect').innerHTML = state.students.map(s => `<option value="${s}">${s}</option>`).join('');
   filterSkillDropdown();
   renderSkillsTable();
@@ -709,12 +726,31 @@ function refreshAllUI() {
   renderStudents();
 }
 
+function addCustomSubject() {
+  const inp = document.getElementById('newSubjectInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  if (!state.subjects.includes(val)) {
+    state.subjects.push(val);
+    state.skills.push({
+      skill_id: val.slice(0, 3).toUpperCase() + '-' + (state.skills.length + 1),
+      subject: val,
+      domain: 'Materi Bab Baru',
+      name: `Pemahaman Materi ${val} Kelas 2`
+    });
+    localStorage.setItem('bsc_subjects_v5', JSON.stringify(state.subjects));
+  }
+  inp.value = '';
+  refreshAllUI();
+  document.getElementById('genSubject').value = val;
+}
+
 function switchView(viewName) {
   document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
   document.getElementById('view-' + viewName).classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewName));
   const titles = {
-    dashboard:'Dashboard', quiz:'Latihan Interaktif', generator:'Generator Soal & Materi',
+    dashboard:'Dashboard', quiz:'Latihan Interaktif', generator:'Generator Foto & Materi',
     print:'Generator Lembar Cetak', history:'Riwayat Belajar', skills:'Katalog Keterampilan',
     bank:'Bank Soal', students:'Data Siswa', settings:'Pengaturan & Cloud'
   };
@@ -722,6 +758,67 @@ function switchView(viewName) {
   document.getElementById('sidebar').classList.remove('open');
 }
 
+// ================= FOTO / KAMERA OCR =================
+function handlePhotoOCR(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    loadedPhotoSrc = ev.target.result;
+    const img = document.getElementById('ocrPreviewImg');
+    img.src = loadedPhotoSrc;
+    img.classList.remove('hidden');
+    runOcrOnLoadedImage();
+  };
+  reader.readAsDataURL(file);
+}
+
+async function runOcrOnLoadedImage() {
+  if (!loadedPhotoSrc) {
+    alert('Silakan pilih atau potret foto halaman buku terlebih dahulu.');
+    return;
+  }
+  const statusEl = document.getElementById('ocrStatusText');
+  statusEl.textContent = '⏳ Sedang membaca tulisan dari foto...';
+  try {
+    const worker = await Tesseract.createWorker('ind+eng');
+    const ret = await worker.recognize(loadedPhotoSrc);
+    await worker.terminate();
+    const cleanText = (ret.data.text || '').replace(/\n{3,}/g, '\n\n').trim();
+    const ta = document.getElementById('genMaterialText');
+    ta.value = ta.value ? ta.value + '\n\n' + cleanText : cleanText;
+    statusEl.textContent = '✅ Teks foto berhasil dibaca! Anda bisa mengeditnya atau langsung buat soal.';
+  } catch (err) {
+    statusEl.textContent = '⚠️ Gagal baca otomatis foto: ' + err.message;
+  }
+}
+
+// ================= EKSPOR .TXT & .CSV RINGAN =================
+function triggerDownload(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadMaterialTxt() {
+  const text = document.getElementById('genMaterialText').value.trim();
+  if (!text) return alert('Belum ada teks materi untuk disimpan ke .TXT.');
+  const chapter = (document.getElementById('genChapter').value.trim() || 'materi-kelas-2').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  triggerDownload(`${chapter}.txt`, text, 'text/plain;charset=utf-8');
+}
+
+function downloadQuestionsCsv() {
+  if (!state.questions.length) return alert('Bank soal masih kosong.');
+  const header = ['id', 'skill_id', 'subject', 'q_type', 'difficulty', 'prompt', 'answer', 'explain'];
+  const rows = state.questions.map(q => header.map(k => `"${String(q[k] ?? '').replace(/"/g, '""')}"`).join(','));
+  triggerDownload('bank-soal-banafsha.csv', [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
+}
+
+// ================= SUPABASE REST API =================
 async function supaFetch(path, options = {}) {
   const cleanUrl = (state.supaUrl || '').trim().replace(/\/$/, '');
   const cleanKey = (state.supaKey || '').trim();
@@ -744,20 +841,12 @@ async function checkAndPullSupabase(customMsgTargetId = 'supaTestMsg') {
   const dot = document.getElementById('dbDot');
   const txt = document.getElementById('dbStatusText');
   const msgEl = customMsgTargetId ? document.getElementById(customMsgTargetId) : null;
-
-  if (!state.supaKey || !state.supaUrl) {
-    dot.classList.remove('online');
-    txt.textContent = 'Mode Lokal';
-    if (msgEl) msgEl.textContent = '⚠️ Key belum diisi.';
-    return false;
-  }
-
+  if (!state.supaKey || !state.supaUrl) return false;
   try {
     const remoteQ = await supaFetch('questions?select=*&limit=1000');
     state.supaOnline = true;
     dot.classList.add('online');
     txt.textContent = 'Supabase Terhubung';
-
     if (Array.isArray(remoteQ) && remoteQ.length > 0) {
       const mapped = remoteQ.map(r => ({
         id: r.id, skill_id: r.skill_id || 'MTH-01', subject: r.subject || 'Matematika',
@@ -769,7 +858,7 @@ async function checkAndPullSupabase(customMsgTargetId = 'supaTestMsg') {
       const mapById = new Map(state.questions.map(q => [q.id, q]));
       mapped.forEach(q => mapById.set(q.id, q));
       state.questions = Array.from(mapById.values());
-      localStorage.setItem('bsc_questions_v4', JSON.stringify(state.questions));
+      localStorage.setItem('bsc_questions_v5', JSON.stringify(state.questions));
       refreshAllUI();
     }
     if (msgEl) msgEl.textContent = `✅ Terhubung ke Supabase! (${remoteQ.length} soal di cloud)`;
@@ -778,7 +867,7 @@ async function checkAndPullSupabase(customMsgTargetId = 'supaTestMsg') {
     state.supaOnline = false;
     dot.classList.remove('online');
     txt.textContent = 'Offline / Cek Key';
-    if (msgEl) msgEl.textContent = `❌ Gagal terhubung:\n${e.message}\n\nPastikan:\n1) SQL tabel sudah dijalankan (klik Run tanpa error).\n2) Key yang dipakai adalah anon / publishable key dari Project Settings -> API.`;
+    if (msgEl) msgEl.textContent = `❌ Gagal terhubung:\n${e.message}`;
     return false;
   }
 }
@@ -800,7 +889,6 @@ async function syncAllToSupabase() {
     switchView('settings');
     return;
   }
-  const msgEl = document.getElementById('supaTestMsg');
   try {
     await supaFetch('skills', { method: 'POST', body: JSON.stringify(state.skills) });
     const payload = state.questions.map(q => ({
@@ -812,17 +900,13 @@ async function syncAllToSupabase() {
     for (let i = 0; i < payload.length; i += 100) {
       await supaFetch('questions', { method: 'POST', body: JSON.stringify(payload.slice(i, i + 100)) });
     }
-    state.supaOnline = true;
-    document.getElementById('dbDot').classList.add('online');
-    document.getElementById('dbStatusText').textContent = 'Supabase Terhubung';
-    if (msgEl) msgEl.textContent = `✅ Berhasil mengupload ${payload.length} soal ke Supabase!`;
     alert(`Berhasil menyinkronkan ${payload.length} soal ke Supabase!`);
   } catch (err) {
-    if (msgEl) msgEl.textContent = `❌ Gagal upload:\n${err.message}`;
     alert('Gagal sync ke Supabase: ' + err.message);
   }
 }
 
+// ================= KUIS & GENERATOR =================
 function setQuickCount(n) { document.getElementById('quizCountInput').value = n; }
 function filterSkillDropdown() {
   const sub = document.getElementById('quizSubjectSelect').value;
@@ -945,7 +1029,7 @@ async function finishQuizSession() {
   const sub = document.getElementById('quizSubjectSelect').value;
   const rec = { date: new Date().toISOString().slice(0, 10), student, topic: sub === 'ALL' ? 'Campuran Kelas 2 SD' : sub, correct: `${quizSession.correct}/${total}`, score: pct };
   state.history.unshift(rec);
-  localStorage.setItem('bsc_history_v4', JSON.stringify(state.history));
+  localStorage.setItem('bsc_history_v5', JSON.stringify(state.history));
   if (state.supaOnline) {
     supaFetch('quiz_attempts', { method: 'POST', body: JSON.stringify({ student_name: student, subject: sub, total_questions: total, correct_count: quizSession.correct, score_pct: pct, duration_sec: dur }) }).catch(() => {});
   }
@@ -971,31 +1055,54 @@ function loadTextFile(e) {
   r.onload = ev => document.getElementById('genMaterialText').value = ev.target.result;
   r.readAsText(f);
 }
+
 function generateFromMaterial() {
   const subject = document.getElementById('genSubject').value;
   const chapter = document.getElementById('genChapter').value.trim() || 'Materi Bab Baru';
   const target = parseInt(document.getElementById('genTargetCount').value) || 50;
   const raw = document.getElementById('genMaterialText').value.trim();
-  if (raw.length < 10) return alert('Ketik atau unggah teks materi terlebih dahulu.');
-  const sentences = raw.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.split(' ').length >= 3);
-  if (!sentences.length) return alert('Tambahkan minimal satu kalimat materi.');
+  if (raw.length < 8) return alert('Potret/upload foto atau ketik teks materi terlebih dahulu.');
+
+  const sentences = raw.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 2);
+  if (!sentences.length) return alert('Tambahkan minimal satu kalimat atau baris materi.');
+
+  const matchedSkill = state.skills.find(s => s.subject === subject)?.skill_id || 'MTH-12';
+  const allWords = raw.split(/\s+/).map(w => w.replace(/[^a-zA-Z0-9À-ÿ-]/g, '')).filter(w => w.length >= 3);
   const created = [];
+
   for (let i = 0; i < target; i++) {
     const sent = sentences[i % sentences.length];
-    const words = sent.split(/\s+/);
-    const keyWord = (words.find(w => w.replace(/[^a-zA-Z0-9]/g, '').length >= 4) || words[0]).replace(/[.,!?;:"]/g, '');
+    const words = sent.split(/\s+/).map(w => w.replace(/[^a-zA-Z0-9À-ÿ-]/g, '')).filter(w => w.length >= 3);
+    const keyWord = words[i % words.length] || allWords[i % allWords.length] || chapter;
+
+    const distractors = [];
+    for (let k = 1; k < allWords.length && distractors.length < 3; k++) {
+      const cand = allWords[(i * 3 + k * 7) % allWords.length];
+      if (cand && cand.toLowerCase() !== keyWord.toLowerCase() && !distractors.includes(cand)) {
+        distractors.push(cand);
+      }
+    }
+    while (distractors.length < 3) distractors.push(`Opsi ${distractors.length + 1}`);
+
     created.push({
-      id: `MAT-${Date.now()}-${i}`, skill_id: subject === 'Matematika' ? 'MTH-12' : subject === 'English' ? 'ENG-U4-01' : 'IND-01',
-      subject, q_type: 'MCQ', difficulty: 'Sedang',
-      prompt: `Berdasarkan bab "${chapter}", lengkapi: "${sent.replace(keyWord, '_____')}"`,
-      options: [keyWord, 'Pilihan A', 'Pilihan B', 'Pilihan C'], answer: keyWord, explain: `Jawaban yang tepat adalah "${keyWord}".`
+      id: `MAT-${Date.now()}-${i}`,
+      skill_id: matchedSkill,
+      subject,
+      q_type: 'MCQ',
+      difficulty: i % 4 === 0 ? 'HOTS' : (i % 2 === 0 ? 'Sedang' : 'Mudah'),
+      prompt: `[${chapter}] Lengkapi bagian yang rumpang: "${sent.replace(new RegExp(keyWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '_____')}"`,
+      options: [keyWord, ...distractors],
+      answer: keyWord,
+      explain: `Berdasarkan materi "${chapter}", kata yang tepat adalah "${keyWord}".`
     });
   }
+
   state.questions = [...created, ...state.questions];
-  localStorage.setItem('bsc_questions_v4', JSON.stringify(state.questions));
+  localStorage.setItem('bsc_questions_v5', JSON.stringify(state.questions));
   refreshAllUI();
-  document.getElementById('genResultMsg').textContent = `✅ Berhasil membuat ${created.length} soal baru! Total: ${state.questions.length} soal.`;
+  document.getElementById('genResultMsg').textContent = `✅ Berhasil membuat ${created.length} soal baru untuk ${subject} (${chapter})! Total Bank Soal: ${state.questions.length} soal.`;
 }
+
 function generateMathEnglishBulk() {
   const extra = [];
   for (let i = 1; i <= 200; i++) {
@@ -1003,10 +1110,11 @@ function generateMathEnglishBulk() {
     extra.push({ id: `BULK-${Date.now()}-${i}`, skill_id: 'MTH-05', subject: 'Matematika', q_type: 'MCQ', difficulty: 'Sedang', prompt: `Latihan #${i}: Berapakah ${a} + ${b} ?`, options: [String(a+b), String(a+b+10), String(a+b-1), String(a+b+2)], answer: String(a+b), explain: `${a} + ${b} = ${a+b}.` });
   }
   state.questions = [...extra, ...state.questions];
-  localStorage.setItem('bsc_questions_v4', JSON.stringify(state.questions));
+  localStorage.setItem('bsc_questions_v5', JSON.stringify(state.questions));
   refreshAllUI();
   document.getElementById('genResultMsg').textContent = `✅ Ditambahkan +200 soal! Total Bank Soal: ${state.questions.length} soal.`;
 }
+
 function renderPrintableSheet() {
   const sub = document.getElementById('printSubject').value;
   const cnt = parseInt(document.getElementById('printCount').value) || 15;
@@ -1031,7 +1139,7 @@ function addStudent() {
   const name = document.getElementById('newStudentName').value.trim();
   if (!name) return;
   state.students.push(name);
-  localStorage.setItem('bsc_students_v4', JSON.stringify(state.students));
+  localStorage.setItem('bsc_students_v5', JSON.stringify(state.students));
   document.getElementById('newStudentName').value = '';
   refreshAllUI();
 }
