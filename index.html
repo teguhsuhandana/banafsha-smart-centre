@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BANAFSHA — Learning Workspace Kelas 2 SD (AI Fixed)</title>
+  <title>BANAFSHA — Learning Workspace Kelas 2 SD (Fixed v2)</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --sidebar-bg: #0f172a;
@@ -25,98 +26,54 @@
       --danger-soft: #fee2e2;
       --warn: #d97706;
     }
-
     body[data-theme="ocean"] {
-      --sidebar-bg: #083344;
-      --sidebar-hover: #164e63;
-      --sidebar-active: #0284c7;
-      --bg: #ecfeff;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cffafe;
-      --primary: #0284c7;
-      --primary-hover: #0369a1;
-      --primary-soft: #e0f2fe;
+      --sidebar-bg: #083344; --sidebar-hover: #164e63; --sidebar-active: #0284c7;
+      --bg: #ecfeff; --card: #ffffff; --text: #0f172a; --muted: #475569;
+      --border: #cffafe; --primary: #0284c7; --primary-hover: #0369a1; --primary-soft: #e0f2fe;
     }
-
     body[data-theme="forest"] {
-      --sidebar-bg: #052e16;
-      --sidebar-hover: #14532d;
-      --sidebar-active: #15803d;
-      --bg: #f0fdf4;
-      --card: #ffffff;
-      --text: #052e16;
-      --muted: #4b5563;
-      --border: #dcfce7;
-      --primary: #16a34a;
-      --primary-hover: #15803d;
-      --primary-soft: #dcfce7;
+      --sidebar-bg: #052e16; --sidebar-hover: #14532d; --sidebar-active: #15803d;
+      --bg: #f0fdf4; --card: #ffffff; --text: #052e16; --muted: #4b5563;
+      --border: #dcfce7; --primary: #16a34a; --primary-hover: #15803d; --primary-soft: #dcfce7;
     }
-
     body[data-theme="sunset"] {
-      --sidebar-bg: #431407;
-      --sidebar-hover: #7c2d12;
-      --sidebar-active: #ea580c;
-      --bg: #fff7ed;
-      --card: #ffffff;
-      --text: #1c1917;
-      --muted: #57534e;
-      --border: #fed7aa;
-      --primary: #ea580c;
-      --primary-hover: #c2410c;
-      --primary-soft: #ffedd5;
+      --sidebar-bg: #431407; --sidebar-hover: #7c2d12; --sidebar-active: #ea580c;
+      --bg: #fff7ed; --card: #ffffff; --text: #1c1917; --muted: #57534e;
+      --border: #fed7aa; --primary: #ea580c; --primary-hover: #c2410c; --primary-soft: #ffedd5;
     }
-
     body[data-theme="berry"] {
-      --sidebar-bg: #3b0764;
-      --sidebar-hover: #581c87;
-      --sidebar-active: #9333ea;
-      --bg: #faf5ff;
-      --card: #ffffff;
-      --text: #1e1b4b;
-      --muted: #6b7280;
-      --border: #e9d5ff;
-      --primary: #9333ea;
-      --primary-hover: #7e22ce;
-      --primary-soft: #f3e8ff;
+      --sidebar-bg: #3b0764; --sidebar-hover: #581c87; --sidebar-active: #9333ea;
+      --bg: #faf5ff; --card: #ffffff; --text: #1e1b4b; --muted: #6b7280;
+      --border: #e9d5ff; --primary: #9333ea; --primary-hover: #7e22ce; --primary-soft: #f3e8ff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      min-height: 100vh;
+      background: var(--bg); color: var(--text); display: flex; min-height: 100vh;
       transition: background 0.2s ease, color 0.2s ease;
     }
     .sidebar {
-      width: 265px;
-      background: var(--sidebar-bg);
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
+      width: 265px; background: var(--sidebar-bg); color: #f8fafc;
+      display: flex; flex-direction: column; flex-shrink: 0;
       transition: background 0.2s ease;
     }
     .brand {
-      padding: 18px 20px;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; gap: 12px;
     }
     .brand-icon {
       width: 42px; height: 42px; border-radius: 12px;
       background: linear-gradient(135deg, var(--primary), #38bdf8);
       display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
     }
     .brand-title { font-weight: 900; font-size: 16px; letter-spacing: 0.04em; line-height: 1.2; }
     .brand-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
-    .nav-group { padding: 14px 12px 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
+    .nav-group {
+      padding: 14px 12px 4px; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase;
+    }
     .nav-item {
       margin: 2px 10px; padding: 10px 14px; border-radius: 10px;
       color: #e2e8f0; font-size: 13.5px; font-weight: 500; cursor: pointer;
@@ -164,6 +121,7 @@
     .btn-warn { background: var(--warn); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
@@ -198,18 +156,18 @@
       border: 2px dashed var(--primary); background: var(--primary-soft);
       border-radius: 12px; padding: 16px; margin-bottom: 14px;
     }
-    .preview-strip {
-      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;
-    }
+    .preview-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     .thumb-item {
       border: 1px solid var(--border); background: #fff; border-radius: 8px;
       padding: 6px; font-size: 11.5px; max-width: 150px;
     }
     .thumb-item img {
-      width: 100%; height: 80px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 4px;
+      width: 100%; height: 80px; object-fit: cover; border-radius: 6px;
+      display: block; margin-bottom: 4px;
     }
     .theme-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-top: 12px;
     }
     .theme-card {
       border: 2px solid var(--border); border-radius: 12px; padding: 14px;
@@ -226,7 +184,10 @@
     }
     .q-visual-box svg, .q-visual-box img { max-height: 175px; max-width: 100%; border-radius: 8px; }
     .quiz-box { max-width: 760px; margin: 0 auto; }
-    .progress-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 12px 0 20px; }
+    .progress-bar {
+      height: 10px; background: #e2e8f0; border-radius: 999px;
+      overflow: hidden; margin: 12px 0 20px;
+    }
     .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
     .q-badge {
       display: inline-block; padding: 4px 10px; border-radius: 999px;
@@ -474,7 +435,7 @@
             <div class="card"><div class="stat-label">Jawaban Benar</div><div class="stat-val" id="sumCorrect">10/10</div></div>
             <div class="card"><div class="stat-label">Waktu</div><div class="stat-val" id="sumTime">45 dtk</div></div>
           </div>
-          <div class="mt-4" style="display:flex;justify-content:center;gap:12px;">
+          <div class="mt-4" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="resetQuizUI()">Latihan Lagi</button>
             <button class="btn btn-outline" onclick="switchView('history')">Lihat Riwayat Belajar</button>
           </div>
@@ -648,25 +609,21 @@
               <strong>Biru Klasik</strong>
               <p style="font-size:12px;color:var(--muted);margin-top:2px;">Navy & Biru Cerah</p>
             </button>
-
             <button class="theme-card" data-theme-id="ocean" onclick="applyTheme('ocean')">
               <div class="theme-swatch" style="background:linear-gradient(90deg,#083344 35%,#0284c7 70%,#ecfeff 100%);"></div>
               <strong>Biru Samudra</strong>
               <p style="font-size:12px;color:var(--muted);margin-top:2px;">Cyan Segar & Tenang</p>
             </button>
-
             <button class="theme-card" data-theme-id="forest" onclick="applyTheme('forest')">
               <div class="theme-swatch" style="background:linear-gradient(90deg,#052e16 35%,#16a34a 70%,#f0fdf4 100%);"></div>
               <strong>Hijau Alam</strong>
               <p style="font-size:12px;color:var(--muted);margin-top:2px;">Hijau Segar & Ramah Mata</p>
             </button>
-
             <button class="theme-card" data-theme-id="sunset" onclick="applyTheme('sunset')">
               <div class="theme-swatch" style="background:linear-gradient(90deg,#431407 35%,#ea580c 70%,#fff7ed 100%);"></div>
               <strong>Jingga Senja</strong>
               <p style="font-size:12px;color:var(--muted);margin-top:2px;">Hangat & Penuh Semangat</p>
             </button>
-
             <button class="theme-card" data-theme-id="berry" onclick="applyTheme('berry')">
               <div class="theme-swatch" style="background:linear-gradient(90deg,#3b0764 35%,#9333ea 70%,#faf5ff 100%);"></div>
               <strong>Ungu Ceria</strong>
@@ -701,6 +658,7 @@
             <button class="btn btn-outline" onclick="toggleGeminiKeyVisibility()">👁 Tampilkan / Sembunyikan Key</button>
             <button class="btn btn-danger" onclick="clearGeminiKey()">Hapus Gemini Key</button>
             <button class="btn btn-success" onclick="syncAllToSupabase()">☁️ Upload Semua Soal ke Supabase Sekarang</button>
+            <button class="btn btn-danger" onclick="resetLocalBank()">♻️ Reset Bank Soal Lokal</button>
           </div>
           <div id="geminiStatusMsg" class="mt-3" style="font-size:13.5px;font-weight:700;white-space:pre-line;"></div>
           <div id="supaTestMsg" class="mt-2" style="font-size:13.5px;font-weight:700;white-space:pre-line;"></div>
@@ -711,6 +669,9 @@
   </div>
 
 <script>
+/* =========================================================================
+   BAGIAN 1 — KONSTANTA VISUAL & DATA SEED
+   ========================================================================= */
 const VISUAL_SVGS = {
   half: `<svg width="220" height="120" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
     <circle cx="110" cy="60" r="46" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/>
@@ -770,228 +731,356 @@ const DEFAULT_SKILLS = [
 ];
 
 const CLEAN_SEED_QUESTIONS = [
-  { id:'IMG-M09-1', skill_id:'MTH-09', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.half, prompt:'Perhatikan gambar lingkaran tersebut. Bagian yang berwarna biru menunjukkan pecahan...', options:['1/2 (setengah)','1/4 (seperempat)','1/3 (sepertiga)','1 utuh'], answer:'1/2 (setengah)', explain:'Satu dari dua bagian sama besar yang berwarna biru bernilai 1/2 (setengah).' },
-  { id:'IMG-M09-2', skill_id:'MTH-09', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.quarter, prompt:'Perhatikan gambar lingkaran tersebut. Bagian yang berwarna jingga menunjukkan pecahan...', options:['1/4 (seperempat)','1/2 (setengah)','2/3','1 utuh'], answer:'1/4 (seperempat)', explain:'Lingkaran dibagi 4 bagian sama besar dan 1 bagian diwarnai jingga, yaitu 1/4.' },
-  { id:'IMG-M11-1', skill_id:'MTH-11', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.triangle, prompt:'Bangun datar pada gambar memiliki 3 sisi dan 3 sudut. Nama bangun tersebut adalah...', options:['Segitiga','Persegi','Lingkaran','Persegi panjang'], answer:'Segitiga', explain:'Gambar menunjukkan bangun datar segitiga dengan 3 sisi.' },
-  { id:'IMG-M11-2', skill_id:'MTH-11', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.rectangle, prompt:'Bangun datar pada gambar memiliki 4 sisi dengan dua sisi berhadapan sama panjang. Nama bangunnya adalah...', options:['Persegi panjang','Segitiga','Lingkaran','Trapesium'], answer:'Persegi panjang', explain:'Gambar menunjukkan persegi panjang.' },
-  { id:'IMG-PPK-1', skill_id:'PPK-01', subject:'Pendidikan Pancasila', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.star, prompt:'Gambar bintang merupakan lambang sila keberapa dalam Pancasila?', options:['Sila ke-1','Sila ke-2','Sila ke-3','Sila ke-5'], answer:'Sila ke-1', explain:'Bintang emas adalah lambang sila pertama: Ketuhanan Yang Maha Esa.' },
-  { id:'IMG-ENG-1', skill_id:'ENG-U4-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.apple, audio:'apple', prompt:'Dengarkan pengucapan kata pada gambar. Apa bahasa Inggris dari buah apel pada gambar?', options:['Apple','Banana','Orange','Grape'], answer:'Apple', explain:'Buah apel dalam bahasa Inggris diucapkan /ˈæp.əl/ dan ditulis "Apple".' },
-  { id:'AUD-E01', skill_id:'ENG-PH-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'cat bag pen sun', prompt:'Dengarkan pengucapan berikut. Kata mana yang memakai bunyi vokal pendek /a/ seperti "cat"?', options:['bag','pen','sun','pot'], answer:'bag', explain:'Kata "bag" diucapkan /bæg/ dengan vokal pendek /a/ yang sama seperti "cat" /kæt/.' },
-  { id:'AUD-E02', skill_id:'ENG-U1-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'This is my mother', prompt:'Dengarkan kalimat perkenalan tersebut. Apa artinya dalam bahasa Indonesia?', options:['Ini adalah ibuku','Ini adalah ayahku','Ini adalah kakakku','Ini adalah guruku'], answer:'Ini adalah ibuku', explain:'"This is my mother" artinya "Ini adalah ibuku".' },
-  { id:'AUD-E03', skill_id:'ENG-U2-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'Can I have a pencil, please?', prompt:'Dengarkan kalimat berikut. Kapan kalimat tersebut digunakan?', options:['Saat meminta pensil dengan sopan','Saat berpamitan pulang','Saat menghitung angka','Saat menyebutkan warna'], answer:'Saat meminta pensil dengan sopan', explain:'"Can I have a pencil, please?" digunakan untuk meminta meminjam pensil dengan sopan.' },
-  { id:'AUD-E04', skill_id:'ENG-U3-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'Yellow', prompt:'Dengarkan kata warna berikut: "Yellow". Warna apakah yang dimaksud?', options:['Kuning','Merah','Biru','Hijau'], answer:'Kuning', explain:'"Yellow" diucapkan /ˈjel.oʊ/ dan artinya Kuning.' },
-  { id:'Q-M08-1', skill_id:'MTH-08', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', prompt:'Lanjutkan pola warna berikut: Merah - Biru - Merah - Biru - ...', options:['Merah','Biru','Kuning','Hijau'], answer:'Merah', explain:'Pola berulang bergantian Merah lalu Biru, sehingga setelah Biru adalah Merah.' },
-  { id:'Q-M08-3', skill_id:'MTH-08', subject:'Matematika', q_type:'NUM', difficulty:'Sedang', prompt:'Jika 5 + 3 = ... + 4, angka yang tepat untuk mengisi titik-titik adalah', options:[], answer:'4', explain:'5 + 3 = 8, maka di sebelah kanan 4 + 4 juga bernilai 8.' },
-  { id:'Q-M12-2', skill_id:'MTH-12', subject:'Matematika', q_type:'NUM', difficulty:'Sedang', prompt:'Di kelas 2 ada 14 siswa laki-laki dan 12 siswa perempuan. Berapa jumlah seluruh siswa?', options:[], answer:'26', explain:'14 + 12 = 26 siswa.' },
-  { id:'Q-IND-1', skill_id:'IND-01', subject:'Bahasa Indonesia', q_type:'MCQ', difficulty:'Mudah', prompt:'Tanda baca yang tepat untuk mengakhiri kalimat tanya "Di mana bukumu?" adalah...', options:['Tanda tanya (?)','Tanda seru (!)','Tanda titik (.)','Tanda koma (,)'], answer:'Tanda tanya (?)', explain:'Kalimat tanya selalu diakhiri tanda tanya (?)' }
+  { id:'IMG-M09-1', skill_id:'MTH-09', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.half, prompt:'Perhatikan gambar lingkaran tersebut. Bagian yang berwarna biru menunjukkan pecahan...', options:['1/2 (setengah)','1/4 (seperempat)','1/3 (sepertiga)','1 utuh'], answer:'1/2 (setengah)', explain:'Satu dari dua bagian sama besar yang berwarna biru bernilai 1/2 (setengah).', is_print_ready:true },
+  { id:'IMG-M09-2', skill_id:'MTH-09', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.quarter, prompt:'Perhatikan gambar lingkaran tersebut. Bagian yang berwarna jingga menunjukkan pecahan...', options:['1/4 (seperempat)','1/2 (setengah)','2/3','1 utuh'], answer:'1/4 (seperempat)', explain:'Lingkaran dibagi 4 bagian sama besar dan 1 bagian diwarnai jingga, yaitu 1/4.', is_print_ready:true },
+  { id:'IMG-M11-1', skill_id:'MTH-11', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.triangle, prompt:'Bangun datar pada gambar memiliki 3 sisi dan 3 sudut. Nama bangun tersebut adalah...', options:['Segitiga','Persegi','Lingkaran','Persegi panjang'], answer:'Segitiga', explain:'Gambar menunjukkan bangun datar segitiga dengan 3 sisi.', is_print_ready:true },
+  { id:'IMG-M11-2', skill_id:'MTH-11', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.rectangle, prompt:'Bangun datar pada gambar memiliki 4 sisi dengan dua sisi berhadapan sama panjang. Nama bangunnya adalah...', options:['Persegi panjang','Segitiga','Lingkaran','Trapesium'], answer:'Persegi panjang', explain:'Gambar menunjukkan persegi panjang.', is_print_ready:true },
+  { id:'IMG-PPK-1', skill_id:'PPK-01', subject:'Pendidikan Pancasila', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.star, prompt:'Gambar bintang merupakan lambang sila keberapa dalam Pancasila?', options:['Sila ke-1','Sila ke-2','Sila ke-3','Sila ke-5'], answer:'Sila ke-1', explain:'Bintang emas adalah lambang sila pertama: Ketuhanan Yang Maha Esa.', is_print_ready:true },
+  { id:'IMG-ENG-1', skill_id:'ENG-U4-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', visualSvg:VISUAL_SVGS.apple, audio:'apple', prompt:'Dengarkan pengucapan kata pada gambar. Apa bahasa Inggris dari buah apel pada gambar?', options:['Apple','Banana','Orange','Grape'], answer:'Apple', explain:'Buah apel dalam bahasa Inggris diucapkan /ˈæp.əl/ dan ditulis "Apple".', is_print_ready:false },
+  { id:'AUD-E01', skill_id:'ENG-PH-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'cat bag pen sun', prompt:'Dengarkan pengucapan berikut. Kata mana yang memakai bunyi vokal pendek /a/ seperti "cat"?', options:['bag','pen','sun','pot'], answer:'bag', explain:'Kata "bag" diucapkan /bæg/ dengan vokal pendek /a/ yang sama seperti "cat" /kæt/.', is_print_ready:false },
+  { id:'AUD-E02', skill_id:'ENG-U1-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'This is my mother', prompt:'Dengarkan kalimat perkenalan tersebut. Apa artinya dalam bahasa Indonesia?', options:['Ini adalah ibuku','Ini adalah ayahku','Ini adalah kakakku','Ini adalah guruku'], answer:'Ini adalah ibuku', explain:'"This is my mother" artinya "Ini adalah ibuku".', is_print_ready:false },
+  { id:'AUD-E03', skill_id:'ENG-U2-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'Can I have a pencil, please?', prompt:'Dengarkan kalimat berikut. Kapan kalimat tersebut digunakan?', options:['Saat meminta pensil dengan sopan','Saat berpamitan pulang','Saat menghitung angka','Saat menyebutkan warna'], answer:'Saat meminta pensil dengan sopan', explain:'"Can I have a pencil, please?" digunakan untuk meminta meminjam pensil dengan sopan.', is_print_ready:false },
+  { id:'AUD-E04', skill_id:'ENG-U3-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', audio:'Yellow', prompt:'Dengarkan kata warna berikut: "Yellow". Warna apakah yang dimaksud?', options:['Kuning','Merah','Biru','Hijau'], answer:'Kuning', explain:'"Yellow" diucapkan /ˈjel.oʊ/ dan artinya Kuning.', is_print_ready:false },
+  { id:'Q-M08-1', skill_id:'MTH-08', subject:'Matematika', q_type:'MCQ', difficulty:'Mudah', prompt:'Lanjutkan pola warna berikut: Merah - Biru - Merah - Biru - ...', options:['Merah','Biru','Kuning','Hijau'], answer:'Merah', explain:'Pola berulang bergantian Merah lalu Biru, sehingga setelah Biru adalah Merah.', is_print_ready:true },
+  { id:'Q-M08-3', skill_id:'MTH-08', subject:'Matematika', q_type:'NUM', difficulty:'Sedang', prompt:'Jika 5 + 3 = ... + 4, angka yang tepat untuk mengisi titik-titik adalah', options:[], answer:'4', explain:'5 + 3 = 8, maka di sebelah kanan 4 + 4 juga bernilai 8.', is_print_ready:true },
+  { id:'Q-M12-2', skill_id:'MTH-12', subject:'Matematika', q_type:'NUM', difficulty:'Sedang', prompt:'Di kelas 2 ada 14 siswa laki-laki dan 12 siswa perempuan. Berapa jumlah seluruh siswa?', options:[], answer:'26', explain:'14 + 12 = 26 siswa.', is_print_ready:true },
+  { id:'Q-IND-1', skill_id:'IND-01', subject:'Bahasa Indonesia', q_type:'MCQ', difficulty:'Mudah', prompt:'Tanda baca yang tepat untuk mengakhiri kalimat tanya "Di mana bukumu?" adalah...', options:['Tanda tanya (?)','Tanda seru (!)','Tanda titik (.)','Tanda koma (,)'], answer:'Tanda tanya (?)', explain:'Kalimat tanya selalu diakhiri tanda tanya (?)', is_print_ready:true }
 ];
+
 const PRINTABLE_EXTRA_QUESTIONS = [
-  {
-    id: 'PRT-ENG-01', skill_id: 'ENG-U3-01', subject: 'English', q_type: 'MCQ', difficulty: 'Mudah',
-    prompt: 'What is the Indonesian meaning of the English word "Book"?',
-    options: ['Buku', 'Pensil', 'Penggaris', 'Tas'], answer: 'Buku',
-    explain: '"Book" dalam bahasa Indonesia berarti "Buku".', is_print_ready: true
-  },
-  {
-    id: 'PRT-ENG-02', skill_id: 'ENG-U3-01', subject: 'English', q_type: 'MCQ', difficulty: 'Mudah',
-    prompt: 'Which word means "Merah" in English?',
-    options: ['Red', 'Blue', 'Green', 'Yellow'], answer: 'Red',
-    explain: 'Warna "Merah" dalam bahasa Inggris adalah "Red".', is_print_ready: true
-  },
-  {
-    id: 'PRT-ENG-03', skill_id: 'ENG-U2-01', subject: 'English', q_type: 'MCQ', difficulty: 'Mudah',
-    prompt: 'A tool used to draw a straight line in class is a...',
-    options: ['Ruler', 'Milk', 'Mother', 'Apple'], answer: 'Ruler',
-    explain: '"Ruler" adalah penggaris yang digunakan untuk mengukur atau membuat garis lurus.', is_print_ready: true
-  },
-  {
-    id: 'PRT-ENG-04', skill_id: 'ENG-U1-01', subject: 'English', q_type: 'TF', difficulty: 'Mudah',
-    prompt: 'True or False: "Mother" means "Ibu" in Indonesian.',
-    options: ['Benar', 'Salah'], answer: 'Benar',
-    explain: '"Mother" berarti "Ibu", sehingga pernyataan tersebut Benar.', is_print_ready: true
-  },
-  {
-    id: 'PRT-ENG-05', skill_id: 'ENG-U4-01', subject: 'English', q_type: 'MCQ', difficulty: 'Sedang',
-    prompt: 'Complete the polite sentence: "Can I have a _____, please?" (pencil)',
-    options: ['pencil', 'yellow', 'water', 'red'], answer: 'pencil',
-    explain: 'Kalimat permintaan sopan yang tepat adalah "Can I have a pencil, please?".', is_print_ready: true
-  },
-  {
-    id: 'PRT-SEN-01', skill_id: 'SEN-01', subject: 'Seni & Budaya', q_type: 'MCQ', difficulty: 'Mudah',
-    prompt: 'Berikut ini yang termasuk warna primer (warna dasar) dalam seni rupa adalah...',
-    options: ['Merah, Kuning, Biru', 'Hijau, Ungu, Jingga', 'Hitam, Putih, Abu-abu', 'Cokelat, Krem, Emas'],
-    answer: 'Merah, Kuning, Biru',
-    explain: 'Warna primer terdiri dari merah, kuning, dan biru.', is_print_ready: true
-  },
-  {
-    id: 'PRT-SEN-02', skill_id: 'SEN-01', subject: 'Seni & Budaya', q_type: 'MCQ', difficulty: 'Mudah',
-    prompt: 'Jika warna kuning dicampur dengan warna biru, warna baru yang terbentuk adalah...',
-    options: ['Hijau', 'Ungu', 'Merah muda', 'Putih'], answer: 'Hijau',
-    explain: 'Campuran warna kuning dan biru menghasilkan warna hijau.', is_print_ready: true
-  },
-  {
-    id: 'PRT-SEN-03', skill_id: 'SEN-01', subject: 'Seni & Budaya', q_type: 'MCQ', difficulty: 'Mudah',
-    prompt: 'Alat yang paling tepat digunakan untuk mewarnai gambar dengan krayon di atas kertas adalah...',
-    options: ['Krayon', 'Gunting', 'Penggaris besi', 'Lem kayu'], answer: 'Krayon',
-    explain: 'Krayon digunakan untuk menggoreskan warna pada media gambar seperti kertas.', is_print_ready: true
-  },
-  {
-    id: 'PRT-SEN-04', skill_id: 'SEN-01', subject: 'Seni & Budaya', q_type: 'TF', difficulty: 'Mudah',
-    prompt: 'Benar atau Salah: Pola garis berulang seperti zig-zag dan gelombang dapat membentuk motif hias.',
-    options: ['Benar', 'Salah'], answer: 'Benar',
-    explain: 'Unsur garis berulang seperti zig-zag atau gelombang sering dipakai pada motif hias.', is_print_ready: true
-  },
-  {
-    id: 'PRT-SEN-05', skill_id: 'SEN-01', subject: 'Seni & Budaya', q_type: 'MCQ', difficulty: 'Sedang',
-    prompt: 'Dalam bermain musik sederhana, tepukan tangan teratur yang berulang disebut...',
-    options: ['Irama', 'Ukuran', 'Peta', 'Timbangan'], answer: 'Irama',
-    explain: 'Irama adalah gerak atau bunyi teratur yang mengalir dalam musik.', is_print_ready: true
-  }
+  { id:'PRT-ENG-01', skill_id:'ENG-U3-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', prompt:'What is the Indonesian meaning of the English word "Book"?', options:['Buku','Pensil','Penggaris','Tas'], answer:'Buku', explain:'"Book" dalam bahasa Indonesia berarti "Buku".', is_print_ready:true },
+  { id:'PRT-ENG-02', skill_id:'ENG-U3-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', prompt:'Which word means "Merah" in English?', options:['Red','Blue','Green','Yellow'], answer:'Red', explain:'Warna "Merah" dalam bahasa Inggris adalah "Red".', is_print_ready:true },
+  { id:'PRT-ENG-03', skill_id:'ENG-U2-01', subject:'English', q_type:'MCQ', difficulty:'Mudah', prompt:'A tool used to draw a straight line in class is a...', options:['Ruler','Milk','Mother','Apple'], answer:'Ruler', explain:'"Ruler" adalah penggaris yang digunakan untuk mengukur atau membuat garis lurus.', is_print_ready:true },
+  { id:'PRT-ENG-04', skill_id:'ENG-U1-01', subject:'English', q_type:'TF', difficulty:'Mudah', prompt:'True or False: "Mother" means "Ibu" in Indonesian.', options:['Benar','Salah'], answer:'Benar', explain:'"Mother" berarti "Ibu", sehingga pernyataan tersebut Benar.', is_print_ready:true },
+  { id:'PRT-ENG-05', skill_id:'ENG-U4-01', subject:'English', q_type:'MCQ', difficulty:'Sedang', prompt:'Complete the polite sentence: "Can I have a _____, please?" (pencil)', options:['pencil','yellow','water','red'], answer:'pencil', explain:'Kalimat permintaan sopan yang tepat adalah "Can I have a pencil, please?".', is_print_ready:true },
+  { id:'PRT-SEN-01', skill_id:'SEN-01', subject:'Seni & Budaya', q_type:'MCQ', difficulty:'Mudah', prompt:'Berikut ini yang termasuk warna primer (warna dasar) dalam seni rupa adalah...', options:['Merah, Kuning, Biru','Hijau, Ungu, Jingga','Hitam, Putih, Abu-abu','Cokelat, Krem, Emas'], answer:'Merah, Kuning, Biru', explain:'Warna primer terdiri dari merah, kuning, dan biru.', is_print_ready:true },
+  { id:'PRT-SEN-02', skill_id:'SEN-01', subject:'Seni & Budaya', q_type:'MCQ', difficulty:'Mudah', prompt:'Jika warna kuning dicampur dengan warna biru, warna baru yang terbentuk adalah...', options:['Hijau','Ungu','Merah muda','Putih'], answer:'Hijau', explain:'Campuran warna kuning dan biru menghasilkan warna hijau.', is_print_ready:true },
+  { id:'PRT-SEN-03', skill_id:'SEN-01', subject:'Seni & Budaya', q_type:'MCQ', difficulty:'Mudah', prompt:'Alat yang paling tepat digunakan untuk mewarnai gambar dengan krayon di atas kertas adalah...', options:['Krayon','Gunting','Penggaris besi','Lem kayu'], answer:'Krayon', explain:'Krayon digunakan untuk menggoreskan warna pada media gambar seperti kertas.', is_print_ready:true },
+  { id:'PRT-SEN-04', skill_id:'SEN-01', subject:'Seni & Budaya', q_type:'TF', difficulty:'Mudah', prompt:'Benar atau Salah: Pola garis berulang seperti zig-zag dan gelombang dapat membentuk motif hias.', options:['Benar','Salah'], answer:'Benar', explain:'Unsur garis berulang seperti zig-zag atau gelombang sering dipakai pada motif hias.', is_print_ready:true },
+  { id:'PRT-SEN-05', skill_id:'SEN-01', subject:'Seni & Budaya', q_type:'MCQ', difficulty:'Sedang', prompt:'Dalam bermain musik sederhana, tepukan tangan teratur yang berulang disebut...', options:['Irama','Ukuran','Peta','Timbangan'], answer:'Irama', explain:'Irama adalah gerak atau bunyi teratur yang mengalir dalam musik.', is_print_ready:true }
 ];
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, ch => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[ch]);
-}
 
-function isAmbiguousQuestion(q) {
-  if (window.BanafshaEngine && typeof window.BanafshaEngine.isPlaceholderOrAmbiguous === "function") {
-    if (window.BanafshaEngine.isPlaceholderOrAmbiguous(q)) return true;
-  }
-  const p = String((q && q.prompt) || '').trim();
-  if (!p || p.length < 10) return true;
-  if (/\[DIAGRAM\]/i.test(p)) return true;
-  if (/—y|—e\s*v|"Ment"|E a\s+___/i.test(p)) return true;
-  if (/pilihan lain [a-d]|arti [a-d]\b|jawaban alternatif|lorem ipsum/i.test(p)) return true;
-  const blankCount = (p.match(/_{2,}/g) || []).length;
-  if (blankCount > 1) return true;
-  return false;
-}
-
-function buildCleanBank() {
-  const extraList = typeof PRINTABLE_EXTRA_QUESTIONS !== 'undefined' ? PRINTABLE_EXTRA_QUESTIONS : [];
-  const list = [...CLEAN_SEED_QUESTIONS, ...extraList];
-  for (let n = 12; n <= 55; n++) {
-    const pul = Math.floor(n / 10), sat = n % 10;
-    const opts = Array.from(new Set([String(pul), String(sat), String(pul + 1), '0']));
-    list.push({
-      id: `CLN-M02-${n}`, skill_id: 'MTH-02', subject: 'Matematika', q_type: 'MCQ', difficulty: 'Mudah',
-      prompt: `Pada bilangan ${n}, angka yang menempati nilai puluhan adalah...`,
-      options: opts, answer: String(pul),
-      explain: `Bilangan ${n} terdiri dari ${pul} puluhan dan ${sat} satuan.`
-    });
-  }
-  for (let i = 1; i <= 50; i++) {
-    const a = 12 + (i % 40), b = 11 + ((i * 3) % 25), ans = a + b;
-    list.push({
-      id: `CLN-M04-${i}`, skill_id: i % 2 === 0 ? 'MTH-04' : 'MTH-05', subject: 'Matematika',
-      q_type: i % 3 === 0 ? 'NUM' : 'MCQ', difficulty: i % 2 === 0 ? 'Mudah' : 'Sedang',
-      prompt: `Berapa hasil penjumlahan dari ${a} + ${b} ?`,
-      options: i % 3 === 0 ? [] : Array.from(new Set([String(ans), String(ans + 10), String(ans - 2), String(ans + 1)])),
-      answer: String(ans), explain: `${a} + ${b} = ${ans}.`
-    });
-  }
-  const engCards = [
-    ['Red','Merah','/red/'], ['Blue','Biru','/bluː/'], ['Green','Hijau','/ɡriːn/'], ['Yellow','Kuning','/ˈjel.oʊ/'],
-    ['Book','Buku','/bʊk/'], ['Pencil','Pensil','/ˈpen.səl/'], ['Ruler','Penggaris','/ˈruː.lər/'], ['Bag','Tas','/bæɡ/'],
-    ['Father','Ayah','/ˈfɑː.ðər/'], ['Mother','Ibu','/ˈmʌð.ər/'], ['Milk','Susu','/mɪlk/'], ['Water','Air','/ˈwɔː.tər/']
-  ];
-  engCards.forEach(([en, idn, ipa], idx) => {
-    list.push({
-      id: `CLN-ENG-${idx+1}`, skill_id: idx < 4 ? 'ENG-U3-01' : idx < 8 ? 'ENG-U2-01' : idx < 10 ? 'ENG-U1-01' : 'ENG-U4-01',
-      subject: 'English', q_type: 'MCQ', difficulty: 'Mudah', audio: en,
-      prompt: `Dengarkan pengucapan kata "${en}" (${ipa}). Apa arti kata tersebut?`,
-      options: [idn, engCards[(idx+2)%engCards.length][1], engCards[(idx+5)%engCards.length][1], engCards[(idx+8)%engCards.length][1]],
-      answer: idn, explain: `Kata "${en}" diucapkan ${ipa} dan artinya "${idn}".`
-    });
-  });
-  return list;
-}
-
+/* =========================================================================
+   BAGIAN 2 — STATE APLIKASI
+   ========================================================================= */
 let state = {
   skills: DEFAULT_SKILLS,
-  subjects: ['Matematika', 'English', 'Bahasa Indonesia', 'Pendidikan Pancasila', 'Seni & Budaya'],
+  subjects: ['Matematika','English','Bahasa Indonesia','Pendidikan Pancasila','Seni & Budaya'],
   questions: [],
   students: ['Banafsha'],
   activeStudent: 'Banafsha',
   history: [],
-  theme: localStorage.getItem('bsc_theme_v7') || 'classic',
+  theme: localStorage.getItem('bsc_theme_v8') || 'classic',
   supaUrl: localStorage.getItem('bsc_supa_url') || 'https://vawipiicjikoegocezjl.supabase.co',
   supaKey: localStorage.getItem('bsc_supa_key') || '',
   geminiKey: localStorage.getItem('bsc_gemini_key') || '',
   supaOnline: false
 };
 
-let quizSession = { items: [], index: 0, correct: 0, answered: false, startTime: 0 };
-let queuedPhotos = [];
+let quizSession = {
+  items: [],
+  index: 0,
+  correct: 0,
+  answered: false,
+  startTime: 0,
+  currentOptions: [],   // PENTING: urutan opsi yang ditampilkan ke user (sudah diacak)
+  lastWasCorrect: null  // PENTING: status jawaban terakhir, agar retry tidak salah hitung
+};
 
+let queuedPhotos = [];
+let supabaseClient = null;
+
+/* =========================================================================
+   BAGIAN 3 — UTIL UMUM
+   ========================================================================= */
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[ch]);
+}
+
+function normalizeText(value) {
+  return String(value || '')
+    .toLocaleLowerCase('id-ID')
+    .normalize('NFKC')
+    .replace(/[“”"'`]/g,'')
+    .replace(/[^\p{L}\p{N}]+/gu,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+function shuffle(arr) {
+  const a = [...(arr || [])];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function safeLocalSet(key, value) {
+  try { localStorage.setItem(key, value); return true; }
+  catch (err) {
+    console.warn('localStorage penuh / gagal:', err);
+    return false;
+  }
+}
+
+/* =========================================================================
+   BAGIAN 4 — VALIDATOR SOAL (dipakai juga oleh questionEngine via global)
+   ========================================================================= */
+function isAmbiguousQuestion(q) {
+  if (!q || typeof q !== 'object') return true;
+  const p = String(q.prompt || '').trim();
+  if (!p || p.length < 10) return true;
+  if (/\[DIAGRAM\]/i.test(p)) return true;
+  if (/—y|—e\s*v|"Ment"|E a\s+___/i.test(p)) return true;
+  if (/pilihan lain [a-d]|arti [a-d]\b|jawaban alternatif|lorem ipsum/i.test(p)) return true;
+  const blankCount = (p.match(/_{2,}/g) || []).length;
+  if (blankCount > 1) return true;
+  const opts = Array.isArray(q.options) ? q.options : [];
+  if ((q.q_type === 'MCQ' || q.question_type === 'multiple_choice')) {
+    if (opts.length < 2) return true;
+    if (!opts.some(o => normalizeText(o) === normalizeText(q.answer))) return true;
+  }
+  return false;
+}
+
+/* =========================================================================
+   BAGIAN 5 — BUILD BANK SOAL BERSIH (PERBAIKAN KUALITAS)
+   ========================================================================= */
+function buildCleanBank() {
+  const list = [];
+  const seed = [...CLEAN_SEED_QUESTIONS, ...PRINTABLE_EXTRA_QUESTIONS];
+
+  // Seed dengan filter: buang yang ambigu
+  seed.forEach(q => { if (!isAmbiguousQuestion(q)) list.push(q); });
+
+  // Soal nilai tempat (MTH-02) — perbaikan: lewati puluhan==satuan,
+  // dan pakai distraktor yang bermakna (satuan tertukar, pul+1 hanya jika sat 0)
+  for (let n = 12; n <= 55; n++) {
+    const pul = Math.floor(n / 10);
+    const sat = n % 10;
+    if (pul === sat) continue;                          // hindari kebingungan identitas
+    if (pul === 0) continue;
+    const distractorSet = new Set([
+      String(pul),                                      // jawaban benar
+      String(sat),                                      // tertukar dengan satuan
+      String(sat === 0 ? pul + 1 : sat),                // satuan + 1 (jika sat 0 jadi pul+1)
+      '0'
+    ]);
+    const opts = shuffle([...distractorSet]).slice(0, 4);
+    if (!opts.includes(String(pul))) opts[0] = String(pul);
+    list.push({
+      id: `CLN-M02-${n}`, skill_id: 'MTH-02', subject: 'Matematika',
+      q_type: 'MCQ', difficulty: 'Mudah',
+      prompt: `Pada bilangan ${n}, angka yang menempati nilai puluhan adalah...`,
+      options: opts, answer: String(pul),
+      explain: `Bilangan ${n} terdiri dari ${pul} puluhan dan ${sat} satuan.`,
+      is_print_ready: true
+    });
+  }
+
+  // Soal penjumlahan (MTH-04/05) — perbaikan: distraktor "lupa menyimpan" ditambahkan
+  for (let i = 1; i <= 40; i++) {
+    const a = 12 + (i % 40);
+    const b = 11 + ((i * 3) % 25);
+    const ans = a + b;
+    const satSum = (a % 10) + (b % 10);
+    const forgotCarry = satSum >= 10 ? ans - 10 : null;
+    const distractors = new Set([
+      String(ans),
+      String(ans + 10),
+      String(ans - 2),
+      String(ans + 1)
+    ]);
+    if (forgotCarry && forgotCarry !== ans) distractors.add(String(forgotCarry));
+    const opts = shuffle([...distractors]).slice(0, 4);
+    if (!opts.includes(String(ans))) opts[0] = String(ans);
+    list.push({
+      id: `CLN-M04-${i}`,
+      skill_id: i % 2 === 0 ? 'MTH-04' : 'MTH-05',
+      subject: 'Matematika',
+      q_type: 'MCQ',
+      difficulty: i % 2 === 0 ? 'Mudah' : 'Sedang',
+      prompt: `Berapa hasil penjumlahan dari ${a} + ${b} ?`,
+      options: opts, answer: String(ans),
+      explain: `${a} + ${b} = ${ans}.${forgotCarry && forgotCarry !== ans ? ` Perhatikan nilai satuan: ${a%10} + ${b%10} = ${satSum}, perlu menyimpan.` : ''}`,
+      is_print_ready: true
+    });
+  }
+
+  // Soal pengurangan sederhana (MTH-06)
+  for (let i = 1; i <= 25; i++) {
+    const a = 60 + ((i * 7) % 39);
+    const b = 10 + ((i * 3) % 20);
+    if (b > a) continue;
+    const ans = a - b;
+    const distractors = new Set([String(ans), String(ans + 10), String(ans - 1), String(ans + 2)]);
+    const opts = shuffle([...distractors]).slice(0, 4);
+    if (!opts.includes(String(ans))) opts[0] = String(ans);
+    list.push({
+      id: `CLN-M06-${i}`, skill_id: 'MTH-06', subject: 'Matematika',
+      q_type: 'MCQ', difficulty: 'Mudah',
+      prompt: `Berapa hasil pengurangan dari ${a} - ${b} ?`,
+      options: opts, answer: String(ans),
+      explain: `${a} - ${b} = ${ans}.`,
+      is_print_ready: true
+    });
+  }
+
+  // Soal bahasa Inggris — pastikan distraktor satu kategori
+  const engCards = [
+    { en:'Red',    idn:'Merah',  ipa:'/red/',        skill:'ENG-U3-01', group:'warna' },
+    { en:'Blue',   idn:'Biru',   ipa:'/bluː/',       skill:'ENG-U3-01', group:'warna' },
+    { en:'Green',  idn:'Hijau',  ipa:'/ɡriːn/',      skill:'ENG-U3-01', group:'warna' },
+    { en:'Yellow', idn:'Kuning', ipa:'/ˈjel.oʊ/',    skill:'ENG-U3-01', group:'warna' },
+    { en:'Book',   idn:'Buku',   ipa:'/bʊk/',        skill:'ENG-U2-01', group:'benda' },
+    { en:'Pencil', idn:'Pensil', ipa:'/ˈpen.səl/',   skill:'ENG-U2-01', group:'benda' },
+    { en:'Ruler',  idn:'Penggaris', ipa:'/ˈruː.lər/',skill:'ENG-U2-01', group:'benda' },
+    { en:'Bag',    idn:'Tas',    ipa:'/bæɡ/',        skill:'ENG-U2-01', group:'benda' },
+    { en:'Father', idn:'Ayah',   ipa:'/ˈfɑː.ðər/',   skill:'ENG-U1-01', group:'keluarga' },
+    { en:'Mother', idn:'Ibu',    ipa:'/ˈmʌð.ər/',    skill:'ENG-U1-01', group:'keluarga' },
+    { en:'Milk',   idn:'Susu',   ipa:'/mɪlk/',       skill:'ENG-U4-01', group:'makanan' },
+    { en:'Water',  idn:'Air',    ipa:'/ˈwɔː.tər/',   skill:'ENG-U4-01', group:'makanan' }
+  ];
+  engCards.forEach((card, idx) => {
+    const sameGroup = engCards.filter(c => c.group === card.group && c.en !== card.en);
+    const distractors = sameGroup.slice(0, 3).map(c => c.idn);
+    while (distractors.length < 3) distractors.push(engCards[(idx + distractors.length + 3) % engCards.length].idn);
+    const opts = shuffle([card.idn, ...distractors.slice(0, 3)]);
+    list.push({
+      id: `CLN-ENG-${idx + 1}`, skill_id: card.skill, subject: 'English',
+      q_type: 'MCQ', difficulty: 'Mudah', audio: card.en,
+      prompt: `Dengarkan pengucapan kata "${card.en}" (${card.ipa}). Apa arti kata tersebut?`,
+      options: opts, answer: card.idn,
+      explain: `Kata "${card.en}" diucapkan ${card.ipa} dan artinya "${card.idn}".`,
+      is_print_ready: false
+    });
+  });
+
+  return list;
+}
+
+/* =========================================================================
+   BAGIAN 6 — THEME
+   ========================================================================= */
+function applyTheme(themeId) {
+  state.theme = themeId || 'classic';
+  safeLocalSet('bsc_theme_v8', state.theme);
+  if (state.theme === 'classic') document.body.removeAttribute('data-theme');
+  else document.body.setAttribute('data-theme', state.theme);
+  document.querySelectorAll('.theme-card').forEach(card => {
+    card.classList.toggle('active', card.dataset.themeId === state.theme);
+  });
+}
+
+/* =========================================================================
+   BAGIAN 7 — INIT
+   ========================================================================= */
 window.addEventListener('DOMContentLoaded', async () => {
   applyTheme(state.theme);
 
-  const savedQ = localStorage.getItem('bsc_questions_v7');
-  state.questions = savedQ ? JSON.parse(savedQ).filter(q => !isAmbiguousQuestion(q)) : buildCleanBank();
+  // Load questions
+  const savedQ = localStorage.getItem('bsc_questions_v8');
+  if (savedQ) {
+    try {
+      state.questions = JSON.parse(savedQ).filter(q => !isAmbiguousQuestion(q));
+    } catch (e) {
+      console.warn('Data soal lama korup, rebuild dari seed.');
+      state.questions = [];
+    }
+  }
   if (!state.questions.length) state.questions = buildCleanBank();
-  localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions));
+  safeLocalSet('bsc_questions_v8', JSON.stringify(state.questions));
 
-  const savedHist = localStorage.getItem('bsc_history_v7');
-  state.history = savedHist ? JSON.parse(savedHist) : [];
+  // History
+  try { state.history = JSON.parse(localStorage.getItem('bsc_history_v8') || '[]'); } catch (_) { state.history = []; }
 
-  const savedStud = localStorage.getItem('bsc_students_v7');
-  if (savedStud) state.students = JSON.parse(savedStud);
+  // Students
+  try {
+    const s = JSON.parse(localStorage.getItem('bsc_students_v8') || '[]');
+    if (Array.isArray(s) && s.length) state.students = s;
+  } catch (_) {}
 
-  const savedSubs = localStorage.getItem('bsc_subjects_v7');
-  if (savedSubs) state.subjects = JSON.parse(savedSubs);
+  // Active student
+  const savedActive = localStorage.getItem('bsc_active_student_v8');
+  if (savedActive && state.students.includes(savedActive)) state.activeStudent = savedActive;
 
-  document.getElementById('cfgSupaUrl').value = state.supaUrl;
-  document.getElementById('cfgSupaKey').value = state.supaKey;
-  document.getElementById('cfgGeminiKey').value = state.geminiKey;
-  updateGeminiStatus(state.geminiKey ? 'API Key tersimpan di browser ini. Belum diuji.' : 'API Key belum diatur. Generator Lokal tetap tersedia.');
+  // Subjects
+  try {
+    const subs = JSON.parse(localStorage.getItem('bsc_subjects_v8') || '[]');
+    if (Array.isArray(subs) && subs.length) state.subjects = subs;
+  } catch (_) {}
+
+  // Skills
+  try {
+    const savedSkills = JSON.parse(localStorage.getItem('bsc_skills_v8') || '[]');
+    if (Array.isArray(savedSkills) && savedSkills.length) {
+      // gabungkan: skills tersimpan + default yang belum ada
+      const known = new Set(savedSkills.map(s => s.skill_id));
+      DEFAULT_SKILLS.forEach(s => { if (!known.has(s.skill_id)) savedSkills.push(s); });
+      state.skills = savedSkills;
+    }
+  } catch (_) {}
+
+  // Isi form
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('cfgSupaUrl', state.supaUrl);
+  setVal('cfgSupaKey', state.supaKey);
+  setVal('cfgGeminiKey', state.geminiKey);
+  updateGeminiStatus(state.geminiKey
+    ? 'API Key tersimpan di browser ini. Belum diuji.'
+    : 'API Key belum diatur. Generator Lokal tetap tersedia.');
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  if (window.supabase && state.supaUrl && state.supaKey) {
+    try {
+      supabaseClient = window.supabase.createClient(state.supaUrl, state.supaKey);
+    } catch (e) {
+      console.warn('Supabase client gagal dibuat:', e);
+    }
   }
 
   refreshAllUI();
   if (state.supaKey) await checkAndPullSupabase('');
 });
 
-function applyTheme(themeId) {
-  state.theme = themeId || 'classic';
-  localStorage.setItem('bsc_theme_v7', state.theme);
-  if (state.theme === 'classic') {
-    document.body.removeAttribute('data-theme');
-  } else {
-    document.body.setAttribute('data-theme', state.theme);
-  }
-  document.querySelectorAll('.theme-card').forEach(card => {
-    card.classList.toggle('active', card.dataset.themeId === state.theme);
-  });
-}
-
+/* =========================================================================
+   BAGIAN 8 — REFRESH UI
+   ========================================================================= */
 function refreshAllUI() {
-  document.getElementById('statQuestions').textContent = state.questions.length.toLocaleString('id-ID');
-  document.getElementById('statSkills').textContent = state.skills.length;
-  document.getElementById('statSessions').textContent = state.history.length;
-  document.getElementById('statStudents').textContent = state.students.length;
-  document.getElementById('bankTotalLabel').textContent = state.questions.length.toLocaleString('id-ID');
-  document.getElementById('activeStudentPill').textContent = state.activeStudent;
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setText('statQuestions', state.questions.length.toLocaleString('id-ID'));
+  setText('statSkills', state.skills.length);
+  setText('statSessions', state.history.length);
+  setText('statStudents', state.students.length);
+  setText('bankTotalLabel', state.questions.length.toLocaleString('id-ID'));
+  setText('activeStudentPill', state.activeStudent);
 
   const counts = {};
   state.questions.forEach(q => { counts[q.subject] = (counts[q.subject] || 0) + 1; });
-  document.getElementById('subjectBreakdown').innerHTML = Object.entries(counts).map(([sub, cnt]) => `
-    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
-      <strong>${sub}</strong>
-      <span style="color:var(--muted);font-weight:700;">${cnt.toLocaleString('id-ID')} soal</span>
-    </div>
-  `).join('');
+  const breakdownEl = document.getElementById('subjectBreakdown');
+  if (breakdownEl) {
+    breakdownEl.innerHTML = Object.entries(counts).map(([sub, cnt]) => `
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+        <strong>${escapeHtml(sub)}</strong>
+        <span style="color:var(--muted);font-weight:700;">${cnt.toLocaleString('id-ID')} soal</span>
+      </div>
+    `).join('') || '<p style="color:var(--muted);">Belum ada soal.</p>';
+  }
 
-  const subOpts = state.subjects.map(s => `<option value="${s}">${s}</option>`).join('');
-  document.getElementById('genSubject').innerHTML = subOpts;
-  document.getElementById('quizSubjectSelect').innerHTML = `<option value="ALL">Semua Mata Pelajaran</option>` + subOpts;
-  document.getElementById('printSubject').innerHTML = `<option value="ALL">Semua Mapel</option>` + subOpts;
-  document.getElementById('bankFilterSub').innerHTML = `<option value="ALL">Semua Mapel</option>` + subOpts;
+  const subOpts = state.subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  const setHTML = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  setHTML('genSubject', subOpts);
+  setHTML('quizSubjectSelect', `<option value="ALL">Semua Mata Pelajaran</option>${subOpts}`);
+  setHTML('printSubject', `<option value="ALL">Semua Mapel</option>${subOpts}`);
+  setHTML('bankFilterSub', `<option value="ALL">Semua Mapel</option>${subOpts}`);
+  setHTML('quizStudentSelect', state.students.map(s => `<option value="${escapeHtml(s)}" ${s === state.activeStudent ? 'selected' : ''}>${escapeHtml(s)}</option>`).join(''));
 
-  document.getElementById('quizStudentSelect').innerHTML = state.students.map(s => `<option value="${s}">${s}</option>`).join('');
   filterSkillDropdown();
   renderSkillsTable();
   renderBankTable();
@@ -999,25 +1088,59 @@ function refreshAllUI() {
   renderStudents();
 }
 
+/* =========================================================================
+   BAGIAN 9 — NAVIGASI
+   ========================================================================= */
+function switchView(viewName) {
+  document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+  const view = document.getElementById('view-' + viewName);
+  if (view) view.classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewName));
+  const titles = {
+    dashboard:'Dashboard', quiz:'Latihan Interaktif', generator:'Generator Foto & Materi',
+    print:'Generator Lembar Cetak', history:'Riwayat Belajar', skills:'Katalog Keterampilan',
+    bank:'Bank Soal', students:'Data Siswa', theme:'Ubah Thema', settings:'Pengaturan & Cloud'
+  };
+  const t = document.getElementById('topbarTitle');
+  if (t) t.textContent = titles[viewName] || 'Dashboard';
+  const sb = document.getElementById('sidebar');
+  if (sb) sb.classList.remove('open');
+}
+
+/* =========================================================================
+   BAGIAN 10 — BANK SOAL: BERSIHKAN & RESET
+   ========================================================================= */
 function cleanAmbiguousQuestions() {
   const before = state.questions.length;
   let filtered = state.questions.filter(q => !isAmbiguousQuestion(q));
 
-  if (typeof PRINTABLE_EXTRA_QUESTIONS !== 'undefined' && Array.isArray(PRINTABLE_EXTRA_QUESTIONS)) {
-    const existingIds = new Set(filtered.map(q => q.id));
-    const missingExtras = PRINTABLE_EXTRA_QUESTIONS.filter(q => !existingIds.has(q.id));
-    filtered = [...missingExtras, ...filtered];
-  }
+  let extrasAdded = 0;
+  PRINTABLE_EXTRA_QUESTIONS.forEach(q => {
+    const idExists = filtered.some(x => x.id === q.id);
+    if (!idExists && !isAmbiguousQuestion(q)) { filtered.unshift(q); extrasAdded++; }
+  });
 
   state.questions = filtered;
-  localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions));
+  safeLocalSet('bsc_questions_v8', JSON.stringify(state.questions));
   refreshAllUI();
-  alert(`Selesai! Dibersihkan ${Math.max(0, before - state.questions.length + (typeof PRINTABLE_EXTRA_QUESTIONS !== 'undefined' ? PRINTABLE_EXTRA_QUESTIONS.length : 0))} soal tidak jelas/ambigu & disiapkan soal cetak. Total: ${state.questions.length} soal.`);
+  const removed = before - (state.questions.length - extrasAdded);
+  alert(`Selesai! Dibersihkan ${Math.max(0, removed)} soal ambigu. Ditambahkan ${extrasAdded} soal cetak baru. Total: ${state.questions.length} soal.`);
 }
 
+function resetLocalBank() {
+  if (!confirm('Reset bank soal lokal ke data seed bersih? Semua soal kustom (termasuk hasil Gemini) akan hilang dari browser. Tindakan ini tidak menghapus data di Supabase.')) return;
+  state.questions = buildCleanBank();
+  safeLocalSet('bsc_questions_v8', JSON.stringify(state.questions));
+  refreshAllUI();
+  alert('Bank soal lokal berhasil direset ke data seed bersih.');
+}
+
+/* =========================================================================
+   BAGIAN 11 — SUBJECT / STUDENT
+   ========================================================================= */
 function addCustomSubject() {
   const inp = document.getElementById('newSubjectInput');
-  const val = inp.value.trim();
+  const val = (inp?.value || '').trim();
   if (!val) return;
   if (!state.subjects.includes(val)) {
     state.subjects.push(val);
@@ -1025,59 +1148,72 @@ function addCustomSubject() {
       skill_id: val.slice(0, 3).toUpperCase() + '-' + (state.skills.length + 1),
       subject: val, domain: 'Materi Bab Baru', name: `Pemahaman Materi ${val} Kelas 2`
     });
-    localStorage.setItem('bsc_subjects_v7', JSON.stringify(state.subjects));
+    safeLocalSet('bsc_subjects_v8', JSON.stringify(state.subjects));
+    safeLocalSet('bsc_skills_v8', JSON.stringify(state.skills));
   }
-  inp.value = '';
+  if (inp) inp.value = '';
   refreshAllUI();
-  document.getElementById('genSubject').value = val;
+  const genSub = document.getElementById('genSubject');
+  if (genSub) genSub.value = val;
 }
 
-function switchView(viewName) {
-  document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
-  document.getElementById('view-' + viewName).classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewName));
-  const titles = {
-    dashboard:'Dashboard', quiz:'Latihan Interaktif', generator:'Generator Foto & Materi',
-    print:'Generator Lembar Cetak', history:'Riwayat Belajar', skills:'Katalog Keterampilan',
-    bank:'Bank Soal', students:'Data Siswa', theme:'Ubah Thema', settings:'Pengaturan & Cloud'
-  };
-  document.getElementById('topbarTitle').textContent = titles[viewName] || 'Dashboard';
-  document.getElementById('sidebar').classList.remove('open');
+function addStudent() {
+  const inp = document.getElementById('newStudentName');
+  const name = (inp?.value || '').trim();
+  if (!name) return;
+  if (!state.students.includes(name)) state.students.push(name);
+  safeLocalSet('bsc_students_v8', JSON.stringify(state.students));
+  if (inp) inp.value = '';
+  refreshAllUI();
 }
 
+function activateStudent(index) {
+  const name = state.students[index];
+  if (typeof name !== 'string') return;
+  state.activeStudent = name;
+  safeLocalSet('bsc_active_student_v8', name);
+  refreshAllUI();
+}
+
+/* =========================================================================
+   BAGIAN 12 — FILE UPLOAD & PDF / OCR
+   ========================================================================= */
 async function handleMultiFilesUpload(e) {
   const files = Array.from(e.target.files || []);
   if (!files.length) return;
   const statusEl = document.getElementById('multiUploadStatus');
   const stripEl = document.getElementById('uploadedPreviewStrip');
   queuedPhotos = [];
-  stripEl.innerHTML = '';
+  if (stripEl) stripEl.innerHTML = '';
 
   let extractedText = [];
   for (const file of files) {
     const ext = file.name.split('.').pop().toLowerCase();
-    if (file.type.startsWith('image/')) {
-      const dataUrl = await readFileAsDataURL(file);
-      queuedPhotos.push({ name: file.name, dataUrl });
-      stripEl.innerHTML += `<div class="thumb-item"><img src="${dataUrl}" alt="${file.name}" /><div>${file.name}</div></div>`;
-    } else if (ext === 'pdf') {
-      statusEl.textContent = `⏳ Membaca PDF ${file.name}...`;
-      const pdfText = await extractTextFromPDF(file);
-      if (pdfText) extractedText.push(pdfText);
-      stripEl.innerHTML += `<div class="thumb-item"><div style="padding:18px 8px;text-align:center;font-weight:700;">📄 PDF</div><div>${file.name}</div></div>`;
-    } else {
-      const txt = await readFileAsText(file);
-      if (txt) extractedText.push(txt);
-      stripEl.innerHTML += `<div class="thumb-item"><div style="padding:18px 8px;text-align:center;font-weight:700;">📝 ${ext.toUpperCase()}</div><div>${file.name}</div></div>`;
+    try {
+      if (file.type.startsWith('image/')) {
+        const dataUrl = await readFileAsDataURL(file);
+        queuedPhotos.push({ name: file.name, dataUrl });
+        if (stripEl) stripEl.innerHTML += `<div class="thumb-item"><img src="${dataUrl}" alt="${escapeHtml(file.name)}" /><div>${escapeHtml(file.name)}</div></div>`;
+      } else if (ext === 'pdf') {
+        if (statusEl) statusEl.textContent = `⏳ Membaca PDF ${file.name}...`;
+        const pdfText = await extractTextFromPDF(file);
+        if (pdfText) extractedText.push(pdfText);
+        if (stripEl) stripEl.innerHTML += `<div class="thumb-item"><div style="padding:18px 8px;text-align:center;font-weight:700;">📄 PDF</div><div>${escapeHtml(file.name)}</div></div>`;
+      } else {
+        const txt = await readFileAsText(file);
+        if (txt) extractedText.push(txt);
+        if (stripEl) stripEl.innerHTML += `<div class="thumb-item"><div style="padding:18px 8px;text-align:center;font-weight:700;">📝 ${ext.toUpperCase()}</div><div>${escapeHtml(file.name)}</div></div>`;
+      }
+    } catch (err) {
+      console.warn('Gagal baca file', file.name, err);
     }
   }
 
   if (extractedText.length) {
     const ta = document.getElementById('genMaterialText');
-    ta.value = (ta.value ? ta.value + '\n' : '') + extractedText.join('\n');
+    if (ta) ta.value = (ta.value ? ta.value + '\n' : '') + extractedText.join('\n');
   }
-
-  statusEl.textContent = `${files.length} file dimuat (${queuedPhotos.length} foto siap OCR).`;
+  if (statusEl) statusEl.textContent = `${files.length} file dimuat (${queuedPhotos.length} foto siap OCR).`;
 }
 
 function readFileAsDataURL(file) {
@@ -1115,11 +1251,11 @@ async function extractTextFromPDF(file) {
 async function processQueuedPhotosOCR() {
   if (!queuedPhotos.length) return alert('Unggah satu atau beberapa foto terlebih dahulu.');
   const statusEl = document.getElementById('multiUploadStatus');
-  statusEl.textContent = `⏳ Membaca ${queuedPhotos.length} foto dengan OCR...`;
+  if (statusEl) statusEl.textContent = `⏳ Membaca ${queuedPhotos.length} foto dengan OCR...`;
   const worker = await Tesseract.createWorker('ind+eng');
   let combined = [];
   for (let i = 0; i < queuedPhotos.length; i++) {
-    statusEl.textContent = `⏳ OCR foto ${i + 1} dari ${queuedPhotos.length}...`;
+    if (statusEl) statusEl.textContent = `⏳ OCR foto ${i + 1} dari ${queuedPhotos.length}...`;
     const ret = await worker.recognize(queuedPhotos[i].dataUrl);
     const clean = (ret.data.text || '').split('\n').map(s => s.trim()).filter(s => s.length > 3).join('\n');
     if (clean) combined.push(clean);
@@ -1127,9 +1263,37 @@ async function processQueuedPhotosOCR() {
   await worker.terminate();
   if (combined.length) {
     const ta = document.getElementById('genMaterialText');
-    ta.value = (ta.value ? ta.value + '\n' : '') + combined.join('\n');
+    if (ta) ta.value = (ta.value ? ta.value + '\n' : '') + combined.join('\n');
   }
-  statusEl.textContent = `✅ Selesai OCR ${queuedPhotos.length} foto!`;
+  if (statusEl) statusEl.textContent = `✅ Selesai OCR ${queuedPhotos.length} foto!`;
+}
+
+/* =========================================================================
+   BAGIAN 13 — DOWNLOAD & AUDIO
+   ========================================================================= */
+function triggerDownload(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+
+function downloadMaterialTxt() {
+  const text = (document.getElementById('genMaterialText')?.value || '').trim();
+  if (!text) return alert('Belum ada teks materi untuk disimpan ke .TXT.');
+  const chapter = (document.getElementById('genChapter')?.value || 'materi-kelas-2').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  triggerDownload(`${chapter}.txt`, text, 'text/plain;charset=utf-8');
+}
+
+function downloadQuestionsCsv() {
+  if (!state.questions.length) return alert('Bank soal masih kosong.');
+  const header = ['id','skill_id','subject','q_type','difficulty','prompt','audio','answer','explain'];
+  const rows = state.questions.map(q => header.map(k => {
+    const v = String(q[k] ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ');
+    return `"${v}"`;
+  }).join(','));
+  triggerDownload('bank-soal-banafsha.csv', [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
 }
 
 function speakText(text, rate = 0.85) {
@@ -1141,28 +1305,14 @@ function speakText(text, rate = 0.85) {
   window.speechSynthesis.speak(u);
 }
 
-function triggerDownload(filename, content, mimeType) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename; a.click();
-  URL.revokeObjectURL(url);
+function speakCurrentAudio(rate = 0.85) {
+  const q = quizSession.items[quizSession.index];
+  if (q?.audio) speakText(q.audio, rate);
 }
 
-function downloadMaterialTxt() {
-  const text = document.getElementById('genMaterialText').value.trim();
-  if (!text) return alert('Belum ada teks materi untuk disimpan ke .TXT.');
-  const chapter = (document.getElementById('genChapter').value.trim() || 'materi-kelas-2').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  triggerDownload(`${chapter}.txt`, text, 'text/plain;charset=utf-8');
-}
-
-function downloadQuestionsCsv() {
-  if (!state.questions.length) return alert('Bank soal masih kosong.');
-  const header = ['id', 'skill_id', 'subject', 'q_type', 'difficulty', 'prompt', 'audio', 'answer', 'explain'];
-  const rows = state.questions.map(q => header.map(k => `"${String(q[k] ?? '').replace(/"/g, '""')}"`).join(','));
-  triggerDownload('bank-soal-banafsha.csv', [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
-}
-
+/* =========================================================================
+   BAGIAN 14 — SUPABASE (REST fallback & SDK opsional)
+   ========================================================================= */
 async function supaFetch(path, options = {}) {
   const cleanUrl = (state.supaUrl || '').trim().replace(/\/$/, '');
   const cleanKey = (state.supaKey || '').trim();
@@ -1187,50 +1337,105 @@ async function checkAndPullSupabase(customMsgTargetId = 'supaTestMsg') {
   const msgEl = customMsgTargetId ? document.getElementById(customMsgTargetId) : null;
   if (!state.supaKey || !state.supaUrl) return false;
   try {
-    const remoteQ = await supaFetch('questions?select=*&limit=1000');
+    let remoteQ = [];
+    if (supabaseClient) {
+      const { data, error } = await supabaseClient.from('questions').select('*').limit(1000);
+      if (error) throw error;
+      remoteQ = data || [];
+    } else {
+      remoteQ = await supaFetch('questions?select=*&limit=1000');
+    }
     state.supaOnline = true;
-    dot.classList.add('online');
-    txt.textContent = 'Supabase Terhubung';
+    if (dot) dot.classList.add('online');
+    if (txt) txt.textContent = 'Supabase Terhubung';
     if (Array.isArray(remoteQ) && remoteQ.length > 0) {
-      const mapped = remoteQ
-        .map(r => ({
-          id: r.id, skill_id: r.skill_id || 'MTH-01', subject: r.subject || 'Matematika',
-          q_type: r.q_type || 'MCQ', difficulty: r.difficulty || 'Sedang',
-          prompt: r.prompt, audio: r.audio,
-          options: Array.isArray(r.options_json) ? r.options_json : [],
-          answer: r.answer, explain: r.explain
-        }))
-        .filter(q => !isAmbiguousQuestion(q));
+      const mapped = remoteQ.map(r => ({
+        id: r.id, skill_id: r.skill_id || 'MTH-01', subject: r.subject || 'Matematika',
+        q_type: r.q_type || 'MCQ', difficulty: r.difficulty || 'Sedang',
+        prompt: r.prompt, audio: r.audio || undefined,
+        options: Array.isArray(r.options_json) ? r.options_json : [],
+        answer: r.answer, explain: r.explain,
+        is_print_ready: true
+      })).filter(q => !isAmbiguousQuestion(q));
       const mapById = new Map(state.questions.map(q => [q.id, q]));
       mapped.forEach(q => mapById.set(q.id, q));
       state.questions = Array.from(mapById.values());
-      localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions));
+      safeLocalSet('bsc_questions_v8', JSON.stringify(state.questions));
       refreshAllUI();
     }
     if (msgEl) msgEl.textContent = `✅ Terhubung ke Supabase! (${remoteQ.length} soal di cloud)`;
     return true;
   } catch (e) {
     state.supaOnline = false;
-    dot.classList.remove('online');
-    txt.textContent = 'Offline / Cek Key';
+    if (dot) dot.classList.remove('online');
+    if (txt) txt.textContent = 'Offline / Cek Key';
     if (msgEl) msgEl.textContent = `❌ Gagal terhubung:\n${e.message}`;
     return false;
   }
 }
 
-async function saveSupabaseConfig() {
+async function syncAllToSupabase() {
+  state.supaUrl = (document.getElementById('cfgSupaUrl')?.value || '').trim() || state.supaUrl;
+  state.supaKey = (document.getElementById('cfgSupaKey')?.value || '').trim() || state.supaKey;
+  if (!state.supaKey) {
+    alert('Silakan isi Supabase Anon / Publishable Key di menu Pengaturan & Cloud terlebih dahulu.');
+    switchView('settings');
+    return;
+  }
+  if (state.questions.length > 300 && !confirm(`Akan mengunggah ${state.questions.length} soal. Lanjutkan?`)) return;
+  try {
+    // Buat client jika belum ada
+    if (!supabaseClient && window.supabase) {
+      supabaseClient = window.supabase.createClient(state.supaUrl, state.supaKey);
+    }
+    // Skills
+    if (supabaseClient) {
+      const { error: sErr } = await supabaseClient.from('skills').upsert(state.skills, { onConflict: 'skill_id' });
+      if (sErr) console.warn('Skills upsert warning:', sErr.message);
+    } else {
+      await supaFetch('skills?on_conflict=skill_id', { method: 'POST', body: JSON.stringify(state.skills) });
+    }
+
+    // Questions in chunks
+    const payload = state.questions.slice(0, 300).map(q => ({
+      id: q.id, skill_id: q.skill_id || 'MTH-01', subject: q.subject,
+      q_type: q.q_type || 'MCQ', difficulty: q.difficulty || 'Sedang',
+      prompt: q.prompt, audio: q.audio || null,
+      options_json: q.options || [], answer: q.answer, explain: q.explain || ''
+    }));
+    let uploaded = 0;
+    for (let i = 0; i < payload.length; i += 100) {
+      const chunk = payload.slice(i, i + 100);
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('questions').upsert(chunk, { onConflict: 'id' });
+        if (error) throw error;
+      } else {
+        await supaFetch('questions?on_conflict=id', { method: 'POST', body: JSON.stringify(chunk) });
+      }
+      uploaded += chunk.length;
+    }
+    alert(`Berhasil menyinkronkan ${uploaded} soal ke Supabase!`);
+  } catch (err) {
+    alert('Gagal sync ke Supabase: ' + err.message);
+  }
+}
+
+/* =========================================================================
+   BAGIAN 15 — SETTINGS GEMINI
+   ========================================================================= */
+function saveSupabaseConfig() {
   state.supaUrl = (document.getElementById('cfgSupaUrl')?.value || '').trim();
   state.supaKey = (document.getElementById('cfgSupaKey')?.value || '').trim();
   state.geminiKey = (document.getElementById('cfgGeminiKey')?.value || '').trim();
 
-  try {
-    localStorage.setItem('bsc_supa_url', state.supaUrl);
-    localStorage.setItem('bsc_supa_key', state.supaKey);
-    if (state.geminiKey) localStorage.setItem('bsc_gemini_key', state.geminiKey);
-    else localStorage.removeItem('bsc_gemini_key');
-  } catch (err) {
-    updateGeminiStatus('Gagal menyimpan pengaturan di browser: ' + err.message, true);
-    return;
+  safeLocalSet('bsc_supa_url', state.supaUrl);
+  safeLocalSet('bsc_supa_key', state.supaKey);
+  if (state.geminiKey) safeLocalSet('bsc_gemini_key', state.geminiKey);
+  else localStorage.removeItem('bsc_gemini_key');
+
+  // Rebuild client
+  if (window.supabase && state.supaUrl && state.supaKey) {
+    try { supabaseClient = window.supabase.createClient(state.supaUrl, state.supaKey); } catch (_) {}
   }
 
   updateGeminiStatus(state.geminiKey
@@ -1243,8 +1448,9 @@ async function saveSupabaseConfig() {
     return;
   }
   if (msg) msg.textContent = '⏳ Menguji koneksi Supabase...';
-  const ok = await checkAndPullSupabase('supaTestMsg');
-  if (!ok && msg) msg.textContent += '\nPengaturan Gemini tetap tersimpan secara lokal.';
+  checkAndPullSupabase('supaTestMsg').then(ok => {
+    if (!ok && msg) msg.textContent += '\nPengaturan Gemini tetap tersimpan secara lokal.';
+  });
 }
 
 function updateGeminiStatus(message, isError = false) {
@@ -1268,222 +1474,9 @@ function clearGeminiKey() {
   updateGeminiStatus('Gemini API Key telah dihapus dari localStorage browser ini.');
 }
 
-async function testGeminiConnection() {
-  const key = (document.getElementById('cfgGeminiKey')?.value || state.geminiKey || '').trim();
-  if (!key) {
-    updateGeminiStatus('Masukkan Gemini API Key terlebih dahulu.', true);
-    return false;
-  }
-  updateGeminiStatus('Menguji koneksi Gemini...');
-  try {
-    const result = await callGeminiForQuestions({
-      apiKey: key,
-      promptText: 'Balas hanya dengan JSON valid: {"ok":true,"message":"Gemini siap"}',
-      maxOutputTokens: 80,
-      timeoutMs: 20000
-    });
-    const parsed = parseGeminiJson(result.text);
-    if (!parsed || parsed.ok !== true) throw new Error('Respons tes tidak sesuai format yang diharapkan.');
-    state.geminiKey = key;
-    localStorage.setItem('bsc_gemini_key', key);
-    updateGeminiStatus('Koneksi Gemini berhasil. Model aktif: ' + result.model);
-    return true;
-  } catch (err) {
-    updateGeminiStatus(formatGeminiError(err), true);
-    return false;
-  }
-}
-
-async function syncAllToSupabase() {
-  state.supaUrl = document.getElementById('cfgSupaUrl').value.trim() || state.supaUrl;
-  state.supaKey = document.getElementById('cfgSupaKey').value.trim() || state.supaKey;
-  if (!state.supaKey) {
-    alert('Silakan isi Supabase Anon / Publishable Key di menu Pengaturan & Cloud terlebih dahulu.');
-    switchView('settings');
-    return;
-  }
-  try {
-    await supaFetch('skills', { method: 'POST', body: JSON.stringify(state.skills) });
-    const payload = state.questions.slice(0, 250).map(q => ({
-      id: q.id, skill_id: q.skill_id || 'MTH-01', subject: q.subject,
-      q_type: q.q_type || 'MCQ', difficulty: q.difficulty || 'Sedang',
-      prompt: q.prompt, audio: q.audio || null,
-      options_json: q.options || [], answer: q.answer, explain: q.explain || ''
-    }));
-    for (let i = 0; i < payload.length; i += 100) {
-      await supaFetch('questions', { method: 'POST', body: JSON.stringify(payload.slice(i, i + 100)) });
-    }
-    alert(`Berhasil menyinkronkan ${payload.length} soal ke Supabase!`);
-  } catch (err) {
-    alert('Gagal sync ke Supabase: ' + err.message);
-  }
-}
-
-function setQuickCount(n) { document.getElementById('quizCountInput').value = n; }
-function filterSkillDropdown() {
-  const sub = document.getElementById('quizSubjectSelect').value;
-  const filtered = sub === 'ALL' ? state.skills : state.skills.filter(s => s.subject === sub);
-  document.getElementById('quizSkillSelect').innerHTML =
-    `<option value="ALL">Semua Topik (${filtered.length} Keterampilan)</option>` +
-    filtered.map(s => `<option value="${s.skill_id}">${s.skill_id} — ${s.name}</option>`).join('');
-}
-function startQuizWithSkill(skillId) {
-  switchView('quiz');
-  document.getElementById('quizSubjectSelect').value = 'ALL';
-  filterSkillDropdown();
-  document.getElementById('quizSkillSelect').value = skillId;
-  startQuizSession();
-}
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-function startQuizSession() {
-  const sub = document.getElementById('quizSubjectSelect').value;
-  const skill = document.getElementById('quizSkillSelect').value;
-  const diff = document.getElementById('quizDiffSelect').value;
-  const count = Math.max(1, Math.min(100, parseInt(document.getElementById('quizCountInput').value) || 10));
-  const pool = state.questions.filter(q =>
-    !isAmbiguousQuestion(q) &&
-    (sub === 'ALL' || q.subject === sub) &&
-    (skill === 'ALL' || q.skill_id === skill) &&
-    (diff === 'ALL' || q.difficulty === diff)
-  );
-  if (!pool.length) return alert('Belum ada soal bersih untuk filter tersebut.');
-  quizSession = { items: shuffle(pool).slice(0, count), index: 0, correct: 0, answered: false, startTime: Date.now() };
-  document.getElementById('quizSetupCard').classList.add('hidden');
-  document.getElementById('quizSummaryCard').classList.add('hidden');
-  document.getElementById('quizStageCard').classList.remove('hidden');
-  renderCurrentQuestion();
-}
-
-function renderCurrentQuestion() {
-  const q = quizSession.items[quizSession.index];
-  quizSession.answered = false;
-  document.getElementById('qProgressLabel').textContent = `Soal ${quizSession.index + 1} dari ${quizSession.items.length}`;
-  document.getElementById('qSkillBadge').textContent = `${q.subject} • ${q.skill_id} (${q.difficulty || 'Sedang'})`;
-  document.getElementById('qProgressBar').style.width = `${((quizSession.index + 1) / quizSession.items.length) * 100}%`;
-  document.getElementById('qPromptText').textContent = q.prompt;
-  document.getElementById('qFeedbackBox').classList.add('hidden');
-
-  const audioBox = document.getElementById('qAudioBox');
-  if (q.audio) {
-    audioBox.classList.remove('hidden');
-    document.getElementById('qPronounceHint').textContent = `Pelafalan: "${q.audio}"`;
-  } else {
-    audioBox.classList.add('hidden');
-  }
-
-  const visBox = document.getElementById('qVisualContainer');
-  if (q.visualImg) {
-    visBox.innerHTML = `<img src="${q.visualImg}" alt="Ilustrasi Soal" />`;
-    visBox.classList.remove('hidden');
-  } else if (q.visualSvg) {
-    visBox.innerHTML = q.visualSvg;
-    visBox.classList.remove('hidden');
-  } else {
-    visBox.innerHTML = '';
-    visBox.classList.add('hidden');
-  }
-
-  const area = document.getElementById('qAnswerArea');
-  if (q.q_type === 'NUM') {
-    area.innerHTML = `<div style="display:flex;gap:10px;max-width:360px;"><input type="text" id="numInput" placeholder="Ketik jawaban angka..." onkeydown="if(event.key==='Enter') submitNumAnswer()" /><button class="btn btn-primary" onclick="submitNumAnswer()">Cek Jawaban</button></div>`;
-    setTimeout(() => document.getElementById('numInput')?.focus(), 50);
-  } else {
-    const opts = q.q_type === 'TF' ? ['Benar', 'Salah'] : shuffle(q.options || []);
-    area.innerHTML = `<div class="options-list">${opts.map((opt, idx) => `<button class="opt-btn" onclick="submitChoiceAnswerByIndex(this, ${idx})"><span style="width:28px;height:28px;border-radius:8px;background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">${String.fromCharCode(65+idx)}</span><span>${escapeHtml(opt)}</span></button>`).join('')}</div>`;
-  }
-}
-
-function speakCurrentAudio(rate = 0.85) {
-  const q = quizSession.items[quizSession.index];
-  if (q?.audio) speakText(q.audio, rate);
-}
-
-function submitNumAnswer() {
-  const val = (document.getElementById('numInput')?.value || '').trim();
-  if (!quizSession.answered && val) evaluateAnswer(val);
-}
-
-function submitChoiceAnswer(btn, chosen) {
-  if (quizSession.answered) return;
-  const q = quizSession.items[quizSession.index];
-  document.querySelectorAll('.opt-btn').forEach(b => {
-    b.disabled = true;
-    if (b.textContent.trim().endsWith(q.answer)) b.classList.add('correct');
-  });
-  if (chosen !== q.answer) btn.classList.add('wrong');
-  evaluateAnswer(chosen);
-}
-
-function submitChoiceAnswerByIndex(btn, optionIndex) {
-  if (quizSession.answered) return;
-  const q = quizSession.items[quizSession.index];
-  const opts = q.q_type === 'TF' ? ['Benar', 'Salah'] : (q.options || []);
-  const chosen = opts[optionIndex];
-  if (chosen === undefined) return;
-  document.querySelectorAll('.opt-btn').forEach(b => {
-    b.disabled = true;
-    if (String(b.textContent || '').trim().endsWith(String(q.answer))) b.classList.add('correct');
-  });
-  if (chosen !== q.answer) btn.classList.add('wrong');
-  evaluateAnswer(String(chosen));
-}
-
-function evaluateAnswer(userAns) {
-  quizSession.answered = true;
-  const q = quizSession.items[quizSession.index];
-  const isOk = userAns.toLowerCase() === String(q.answer).trim().toLowerCase();
-  if (isOk) quizSession.correct++;
-  const fb = document.getElementById('qFeedbackBox');
-  fb.className = 'feedback-panel ' + (isOk ? 'ok' : 'err');
-  document.getElementById('fbTitle').textContent = isOk ? '🎉 Hebat! Jawaban Kamu Benar!' : `💡 Belum Tepat — Jawaban yang benar: "${q.answer}"`;
-  document.getElementById('fbExplain').textContent = 'Penjelasan: ' + (q.explain || '');
-  fb.classList.remove('hidden');
-}
-
-function retryCurrentQuestion() {
-  if (document.getElementById('qFeedbackBox').classList.contains('ok') && quizSession.correct > 0) quizSession.correct--;
-  renderCurrentQuestion();
-}
-
-async function nextQuestion() {
-  if (quizSession.index + 1 < quizSession.items.length) { quizSession.index++; renderCurrentQuestion(); }
-  else await finishQuizSession();
-}
-
-async function finishQuizSession() {
-  const total = quizSession.items.length;
-  const pct = Math.round((quizSession.correct / total) * 100);
-  const dur = Math.max(1, Math.round((Date.now() - quizSession.startTime) / 1000));
-  const student = document.getElementById('quizStudentSelect').value || 'Banafsha';
-  const sub = document.getElementById('quizSubjectSelect').value;
-  const rec = { date: new Date().toISOString().slice(0, 10), student, topic: sub === 'ALL' ? 'Campuran Kelas 2 SD' : sub, correct: `${quizSession.correct}/${total}`, score: pct };
-  state.history.unshift(rec);
-  localStorage.setItem('bsc_history_v7', JSON.stringify(state.history));
-  if (state.supaOnline) {
-    supaFetch('quiz_attempts', { method: 'POST', body: JSON.stringify({ student_name: student, subject: sub, total_questions: total, correct_count: quizSession.correct, score_pct: pct, duration_sec: dur }) }).catch(() => {});
-  }
-  document.getElementById('quizStageCard').classList.add('hidden');
-  document.getElementById('quizSummaryCard').classList.remove('hidden');
-  document.getElementById('sumScore').textContent = pct + '%';
-  document.getElementById('sumCorrect').textContent = `${quizSession.correct}/${total}`;
-  document.getElementById('sumTime').textContent = dur + ' dtk';
-  document.getElementById('sumSubtitle').textContent = `Siswa: ${student} • Mata Pelajaran: ${rec.topic}`;
-  refreshAllUI();
-}
-function abortQuiz() { resetQuizUI(); }
-function resetQuizUI() {
-  document.getElementById('quizStageCard').classList.add('hidden');
-  document.getElementById('quizSummaryCard').classList.add('hidden');
-  document.getElementById('quizSetupCard').classList.remove('hidden');
-}
-
+/* =========================================================================
+   BAGIAN 16 — GEMINI API
+   ========================================================================= */
 function cleanGeminiText(text) {
   return String(text || '').replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
 }
@@ -1491,16 +1484,10 @@ function cleanGeminiText(text) {
 function parseGeminiJson(rawText) {
   const text = cleanGeminiText(rawText);
   try { return JSON.parse(text); } catch (_) {}
-  const firstArray = text.indexOf('[');
-  const lastArray = text.lastIndexOf(']');
-  if (firstArray >= 0 && lastArray > firstArray) {
-    try { return JSON.parse(text.slice(firstArray, lastArray + 1)); } catch (_) {}
-  }
-  const firstObject = text.indexOf('{');
-  const lastObject = text.lastIndexOf('}');
-  if (firstObject >= 0 && lastObject > firstObject) {
-    try { return JSON.parse(text.slice(firstObject, lastObject + 1)); } catch (_) {}
-  }
+  const fa = text.indexOf('['); const la = text.lastIndexOf(']');
+  if (fa >= 0 && la > fa) { try { return JSON.parse(text.slice(fa, la + 1)); } catch (_) {} }
+  const fo = text.indexOf('{'); const lo = text.lastIndexOf('}');
+  if (fo >= 0 && lo > fo) { try { return JSON.parse(text.slice(fo, lo + 1)); } catch (_) {} }
   throw new Error('Jawaban Gemini bukan JSON yang dapat dibaca.');
 }
 
@@ -1515,40 +1502,9 @@ function formatGeminiError(err) {
   return msg.slice(0, 260);
 }
 
-function normalizeEvidenceText(value) {
-  return String(value || '')
-    .toLocaleLowerCase('id-ID')
-    .normalize('NFKC')
-    .replace(/[“”"'`]/g, '')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-const NON_LEARNING_PATTERNS = [
-  /^hak cipta\b/i, /^copyright\b/i, /^isbn\b/i,
-  /^penulis\s*[:：]/i, /^pengarang\s*[:：]/i,
-  /^penerbit\s*[:：]/i, /^editor\s*[:：]/i,
-  /^desain sampul\s*[:：]/i, /^ukuran buku\s*[:：]/i,
-  /^cetakan ke-/i, /^diterbitkan oleh\b/i,
-  /^undang[- ]undang hak cipta\b/i,
-  /^©/, /^katalog dalam terbitan\b/i,
-  /^perpustakaan nasional\b/i
-];
-
-function cleanSourceLines(text) {
-  return String(text || '')
-    .split(/\r?\n/)
-    .map(line => line.replace(/^[\s•\-*]+/, '').replace(/^\d+[\s.)]+/, '').trim())
-    .filter(line => line.length >= 5)
-    .filter(line => !NON_LEARNING_PATTERNS.some(pattern => pattern.test(line)))
-    .filter(line => !/^(daftar isi|kata pengantar|glosarium|indeks|rangkuman|latihan soal)$/i.test(line));
-}
-
 async function callGeminiForQuestions({ apiKey, promptText, maxOutputTokens = 8192, timeoutMs = 35000 }) {
-  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  const models = ['gemini-3.8-flash', 'gemini-3.6-flash'];
   let lastError = null;
-
   for (const model of models) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -1590,9 +1546,34 @@ async function callGeminiForQuestions({ apiKey, promptText, maxOutputTokens = 81
   throw lastError || new Error('Semua model Gemini gagal dihubungi.');
 }
 
+async function testGeminiConnection() {
+  const key = (document.getElementById('cfgGeminiKey')?.value || state.geminiKey || '').trim();
+  if (!key) { updateGeminiStatus('Masukkan Gemini API Key terlebih dahulu.', true); return false; }
+  updateGeminiStatus('Menguji koneksi Gemini...');
+  try {
+    const result = await callGeminiForQuestions({
+      apiKey: key,
+      promptText: 'Balas hanya dengan JSON valid: {"ok":true,"message":"Gemini siap"}',
+      maxOutputTokens: 80,
+      timeoutMs: 20000
+    });
+    const parsed = parseGeminiJson(result.text);
+    if (!parsed || parsed.ok !== true) throw new Error('Respons tes tidak sesuai format yang diharapkan.');
+    state.geminiKey = key;
+    safeLocalSet('bsc_gemini_key', key);
+    updateGeminiStatus('Koneksi Gemini berhasil. Model aktif: ' + result.model);
+    return true;
+  } catch (err) {
+    updateGeminiStatus(formatGeminiError(err), true);
+    return false;
+  }
+}
+
+/* =========================================================================
+   BAGIAN 17 — GENERATOR SOAL DENGAN GEMINI
+   ========================================================================= */
 function validateGeneratedQuestion(item, index, subject, chapter, skillId, materialLines, blueprintLines) {
   if (!item || typeof item !== 'object') return null;
-
   const prompt = String(item.prompt || '').trim();
   const answer = String(item.answer ?? '').trim();
   const explain = String(item.explain || '').trim();
@@ -1601,88 +1582,75 @@ function validateGeneratedQuestion(item, index, subject, chapter, skillId, mater
 
   if (prompt.length < 15 || answer.length < 1 || explain.length < 8) return null;
   if (!evidence || !indicator) return null;
-  if (isAmbiguousQuestion({ prompt })) return null;
+  if (isAmbiguousQuestion({ prompt, options: item.options, answer })) return null;
 
-  const normalizedEvidence = normalizeEvidenceText(evidence);
-  const materialJoined = normalizeEvidenceText(materialLines.join('\n'));
+  const normalizedEvidence = normalizeText(evidence);
+  const materialJoined = normalizeText(materialLines.join('\n'));
   if (!normalizedEvidence || !materialJoined.includes(normalizedEvidence)) return null;
 
-  const normalizedIndicator = normalizeEvidenceText(indicator);
-  const indicatorExists = blueprintLines.some(line =>
-    normalizeEvidenceText(line) === normalizedIndicator
-  );
+  const normalizedIndicator = normalizeText(indicator);
+  const indicatorExists = blueprintLines.some(line => normalizeText(line) === normalizedIndicator);
   if (!indicatorExists) return null;
 
-  if (/hak cipta|copyright|isbn|penerbit|ukuran buku|nama penulis|daftar isi/i.test(
-    [prompt, answer, evidence].join(' ')
-  )) return null;
+  if (/hak cipta|copyright|isbn|penerbit|ukuran buku|nama penulis|daftar isi/i.test([prompt, answer, evidence].join(' '))) return null;
 
   const rawOptions = Array.isArray(item.options) ? item.options : [];
   const options = [...new Map(rawOptions
-    .map(value => String(value ?? '').trim())
+    .map(v => String(v ?? '').trim())
     .filter(Boolean)
-    .map(value => [normalizeEvidenceText(value), value])).values()];
+    .map(v => [normalizeText(v), v])).values()];
 
   const qType = String(item.q_type || 'MCQ').toUpperCase();
   if (qType === 'TF') {
-    if (!['benar', 'salah'].includes(answer.toLowerCase())) return null;
+    if (!['benar','salah'].includes(answer.toLowerCase())) return null;
     return {
       id: `GEM-${Date.now()}-${index}-${Math.random().toString(36).slice(2,7)}`,
       skill_id: skillId, subject, chapter_label: chapter,
-      modality: 'text_only', q_type: 'TF', question_type: 'true_false',
+      q_type: 'TF', question_type: 'true_false',
       difficulty: ['Mudah','Sedang','HOTS'].includes(item.difficulty) ? item.difficulty : 'Sedang',
       prompt, options: ['Benar','Salah'],
       answer: answer.toLowerCase() === 'benar' ? 'Benar' : 'Salah',
       explain, source: 'Gemini AI', source_evidence: evidence,
       blueprint_indicator: indicator, quality_status: 'passed',
-      audio: null, visualSvg: null, visualImg: null, is_print_ready: true
+      is_print_ready: true
     };
   }
 
   if (options.length !== 4) return null;
-  const correctOption = options.find(option =>
-    normalizeEvidenceText(option) === normalizeEvidenceText(answer)
-  );
+  const correctOption = options.find(o => normalizeText(o) === normalizeText(answer));
   if (!correctOption) return null;
 
   return {
     id: `GEM-${Date.now()}-${index}-${Math.random().toString(36).slice(2,7)}`,
     skill_id: skillId, subject, chapter_label: chapter,
-    modality: 'text_only', q_type: 'MCQ', question_type: 'multiple_choice',
+    q_type: 'MCQ', question_type: 'multiple_choice',
     difficulty: ['Mudah','Sedang','HOTS'].includes(item.difficulty) ? item.difficulty : 'Sedang',
     prompt, options, answer: correctOption, explain,
     source: 'Gemini AI', source_evidence: evidence,
     blueprint_indicator: indicator, quality_status: 'passed',
-    audio: null, visualSvg: null, visualImg: null, is_print_ready: true
+    is_print_ready: true
   };
 }
 
-async function generateSoalDenganGeminiAI({
-  apiKey, subject, chapter, materialLines, blueprintLines, targetCount, skillId
-}) {
+async function generateSoalDenganGeminiAI({ apiKey, subject, chapter, materialLines, blueprintLines, targetCount, skillId }) {
   const promptText = [
     'PERAN: Anda adalah guru SD kelas 2 sekaligus penelaah soal yang sangat teliti.',
     `Mata pelajaran: ${subject}. Bab/topik: ${chapter}. Target maksimum: ${targetCount} soal.`,
     'SUMBER A: MATERI PEMBELAJARAN. SUMBER B: KISI-KISI / INDIKATOR.',
     'Buat soal hanya jika indikator pada SUMBER B didukung langsung oleh fakta/konsep dalam SUMBER A.',
-    'JANGAN menjadikan nama penulis, nama penerbit, hak cipta, ISBN, ukuran buku, nomor halaman, daftar isi, judul bab, atau kalimat instruksi buku sebagai materi soal kecuali indikator kisi-kisi secara eksplisit meminta hal tersebut.',
-    'JANGAN membuat soal benar/salah dengan menganggap semua kalimat otomatis benar. Tentukan kunci hanya dari bukti materi.',
-    'Setiap soal wajib mengutip source_evidence secara VERBATIM dari materi sumber (salin persis frasa/kalimat pendek yang mendukung jawaban).',
-    'Setiap soal wajib mengisi blueprint_indicator dengan SALAH SATU indikator kisi-kisi secara persis, jangan parafrase.',
-    'Pilihan ganda harus memiliki tepat 4 pilihan yang berbeda, satu jawaban benar, tiga pengecoh relevan dan masuk akal untuk kelas 2 SD. Jangan memakai data penerbit/nama penulis sebagai pengecoh.',
-    'Jangan membuat pertanyaan yang jawabannya tidak didukung bukti. Jangan mengarang sumber, kutipan, fakta, atau indikator.',
-    'Buat soal ramah anak, jelas, tidak ambigu, satu hal yang ditanyakan per soal, dan sesuai tingkat kelas.',
-    'Variasikan bentuk pertanyaan dan tingkat kesulitan secara wajar. Jangan memberi label HOTS jika hanya mengingat fakta sederhana.',
-    'Jika satu indikator tidak didukung materi, jangan buat soal untuk indikator tersebut. Jumlah soal boleh kurang dari target.',
-    'Keluarkan hanya JSON array. Tiap objek wajib memiliki q_type, difficulty, prompt, options, answer, explain, source_evidence, blueprint_indicator.',
-    'Format: [{"q_type":"MCQ","difficulty":"Mudah","prompt":"...","options":["...","...","...","..."],"answer":"...","explain":"...","source_evidence":"kutipan persis dari materi","blueprint_indicator":"indikator persis dari kisi-kisi"}]',
+    'JANGAN menjadikan nama penulis, penerbit, hak cipta, ISBN, ukuran buku, nomor halaman, daftar isi, judul bab, atau instruksi buku sebagai materi soal kecuali indikator eksplisit meminta.',
+    'Setiap soal wajib mengutip source_evidence secara VERBATIM dari materi sumber.',
+    'Setiap soal wajib mengisi blueprint_indicator dengan SALAH SATU indikator kisi-kisi secara persis.',
+    'Pilihan ganda harus tepat 4 pilihan berbeda, satu jawaban benar, tiga pengecoh relevan untuk kelas 2 SD.',
+    'Jangan mengarang sumber, kutipan, fakta, atau indikator.',
+    'Buat soal ramah anak, jelas, tidak ambigu, satu hal ditanyakan per soal.',
+    'Keluarkan hanya JSON array. Format:',
+    '[{"q_type":"MCQ","difficulty":"Mudah","prompt":"...","options":["...","...","...","..."],"answer":"...","explain":"...","source_evidence":"kutipan persis","blueprint_indicator":"indikator persis"}]',
     'SUMBER A — MATERI PEMBELAJARAN:\n' + materialLines.join('\n'),
-    'SUMBER B — KISI-KISI:\n' + blueprintLines.map((line, index) => `${index + 1}. ${line}`).join('\n')
+    'SUMBER B — KISI-KISI:\n' + blueprintLines.map((line, i) => `${i+1}. ${line}`).join('\n')
   ].join('\n\n');
 
-  const response = await callGeminiForQuestions({
-    apiKey, promptText, maxOutputTokens: 8192, timeoutMs: 35000
-  });
+  const response = await callGeminiForQuestions({ apiKey, promptText, maxOutputTokens: 8192, timeoutMs: 35000 });
   const parsed = parseGeminiJson(response.text);
   const rows = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
   if (!rows.length) throw new Error('Gemini mengembalikan daftar soal kosong.');
@@ -1690,157 +1658,145 @@ async function generateSoalDenganGeminiAI({
   const result = [];
   const seen = new Set();
   rows.forEach((item, index) => {
-    const question = validateGeneratedQuestion(
-      item, index, subject, chapter, skillId, materialLines, blueprintLines
-    );
+    const question = validateGeneratedQuestion(item, index, subject, chapter, skillId, materialLines, blueprintLines);
     if (!question) return;
-    const signature = normalizeEvidenceText(question.prompt);
-    if (seen.has(signature)) return;
-    seen.add(signature);
+    const sig = normalizeText(question.prompt);
+    if (seen.has(sig)) return;
+    seen.add(sig);
     result.push(question);
   });
 
-  if (!result.length) {
-    throw new Error('Semua soal Gemini gagal pemeriksaan bukti materi atau indikator kisi-kisi. Periksa isi kedua sumber.');
-  }
-
+  if (!result.length) throw new Error('Semua soal Gemini gagal pemeriksaan bukti materi atau indikator.');
   const finalResult = result.slice(0, targetCount);
   finalResult._model = response.model;
   return finalResult;
 }
 
 function buildLocalQuestions({ materialLines, blueprintLines, subject, chapter, targetCount, skillId }) {
-  const uniqueLines = [...new Map(materialLines.map(line => [
-    normalizeEvidenceText(line), line
-  ])).values()];
-
-  const pairs = uniqueLines.map(line => {
-    const match = line.match(/^(.{2,80}?)\s*(?:artinya|berarti|adalah|=|:)\s*(.{3,180})$/i);
-    return match ? {
-      line,
-      term: match[1].trim(),
-      definition: match[2].trim()
-    } : null;
-  }).filter(Boolean);
-
-  if (pairs.length < 3) return [];
-
-  const distinctDefinitions = new Set(pairs.map(pair => normalizeEvidenceText(pair.definition)));
-  if (distinctDefinitions.size < 3) return [];
-
+  const uniqueLines = [...new Map(materialLines.map(line => [normalizeText(line), line])).values()];
   const output = [];
   const now = Date.now();
 
+  // Pasangan istilah-definisi
+  const pairs = uniqueLines.map(line => {
+    const match = line.match(/^(.{2,80}?)\s*(?:artinya|berarti|adalah|=|:)\s*(.{3,180})$/i);
+    return match ? { line, term: match[1].trim(), definition: match[2].trim() } : null;
+  }).filter(Boolean);
+
+  // Fallback: jika tidak ada pasangan, buat soal TF dari kalimat apa adanya
+  if (pairs.length < 3) {
+    for (const line of uniqueLines) {
+      if (output.length >= targetCount) break;
+      if (line.length < 25) continue;
+      // Cari indikator yang relevan (kata kunci unik dari kalimat)
+      const keywords = normalizeText(line).split(' ').filter(w => w.length > 4).slice(0, 3);
+      const indicator = blueprintLines.find(bp => keywords.some(k => normalizeText(bp).includes(k)));
+      if (!indicator) continue;
+      output.push({
+        id: `LOC-TF-${now}-${output.length}`, skill_id: skillId, subject, chapter_label: chapter,
+        q_type: 'TF', question_type: 'true_false', difficulty: 'Mudah',
+        prompt: `Benar atau Salah pernyataan berikut berdasarkan materi "${chapter}": "${line}"`,
+        options: ['Benar','Salah'], answer: 'Benar',
+        explain: `Pernyataan bersumber langsung dari materi: "${line}".`,
+        source: 'Lokal Cerdas', source_evidence: line,
+        blueprint_indicator: indicator, quality_status: 'passed',
+        is_print_ready: true
+      });
+    }
+    return output;
+  }
+
+  // Mode MCQ dari pasangan
   for (const pair of pairs) {
     if (output.length >= targetCount) break;
-
-    // Mode lokal hanya boleh menghubungkan indikator yang menyebut istilah sumber.
-    const matchedIndicator = blueprintLines.find(indicator =>
-      normalizeEvidenceText(indicator).includes(normalizeEvidenceText(pair.term))
-    );
+    const matchedIndicator = blueprintLines.find(ind => normalizeText(ind).includes(normalizeText(pair.term)));
     if (!matchedIndicator) continue;
-
     const distractors = pairs
-      .filter(other => normalizeEvidenceText(other.definition) !== normalizeEvidenceText(pair.definition))
-      .map(other => other.definition);
-
+      .filter(o => normalizeText(o.definition) !== normalizeText(pair.definition))
+      .map(o => o.definition);
     const options = [...new Set([pair.definition, ...distractors])].slice(0, 4);
     if (options.length < 3) continue;
-
     for (let i = options.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [options[i], options[j]] = [options[j], options[i]];
     }
-
     output.push({
-      id: `LOC-${now}-${output.length}`,
-      skill_id: skillId, subject, chapter_label: chapter,
-      modality: 'text_only', q_type: 'MCQ', question_type: 'multiple_choice',
-      difficulty: 'Mudah',
+      id: `LOC-${now}-${output.length}`, skill_id: skillId, subject, chapter_label: chapter,
+      q_type: 'MCQ', question_type: 'multiple_choice', difficulty: 'Mudah',
       prompt: `Menurut materi, apa arti atau pengertian dari "${pair.term}"?`,
       options, answer: pair.definition,
       explain: `Jawaban diambil dari materi: "${pair.line}".`,
       source: 'Lokal Cerdas', source_evidence: pair.line,
       blueprint_indicator: matchedIndicator, quality_status: 'passed',
-      audio: null, visualSvg: null, visualImg: null, is_print_ready: true
+      is_print_ready: true
     });
   }
-
   return output;
+}
+
+function cleanSourceLines(text) {
+  const NON_LEARNING = [
+    /^hak cipta\b/i, /^copyright\b/i, /^isbn\b/i,
+    /^penulis\s*[:：]/i, /^pengarang\s*[:：]/i,
+    /^penerbit\s*[:：]/i, /^editor\s*[:：]/i,
+    /^desain sampul\s*[:：]/i, /^ukuran buku\s*[:：]/i,
+    /^cetakan ke-/i, /^diterbitkan oleh\b/i,
+    /^undang[- ]undang hak cipta\b/i,
+    /^©/, /^katalog dalam terbitan\b/i,
+    /^perpustakaan nasional\b/i
+  ];
+  return String(text || '')
+    .split(/\r?\n/)
+    .map(l => l.replace(/^[\s•\-*]+/, '').replace(/^\d+[\s.)]+/, '').trim())
+    .filter(l => l.length >= 5)
+    .filter(l => !NON_LEARNING.some(p => p.test(l)))
+    .filter(l => !/^(daftar isi|kata pengantar|glosarium|indeks|rangkuman|latihan soal)$/i.test(l));
 }
 
 async function generateUnifiedQuestions() {
   const button = document.querySelector('#view-generator button[onclick="generateUnifiedQuestions()"]');
   const subject = document.getElementById('genSubject').value;
-  const chapter = document.getElementById('genChapter').value.trim() || 'Materi';
+  const chapter = (document.getElementById('genChapter').value || '').trim() || 'Materi';
   const target = Math.max(1, Math.min(36, parseInt(document.getElementById('genTargetCount').value, 10) || 12));
-  const rawMaterial = document.getElementById('genMaterialText').value.trim();
-  const rawBlueprint = document.getElementById('genBlueprintText').value.trim();
+  const rawMaterial = (document.getElementById('genMaterialText').value || '').trim();
+  const rawBlueprint = (document.getElementById('genBlueprintText').value || '').trim();
   const msgEl = document.getElementById('genResultMsg');
 
-  if (!rawMaterial) {
-    alert('Isi atau unggah materi pembelajaran terlebih dahulu.');
-    return;
-  }
-  if (!rawBlueprint) {
-    alert('Isi kisi-kisi/indikator soal terlebih dahulu. Sistem tidak akan menebak kompetensi yang harus diuji.');
-    return;
-  }
+  if (!rawMaterial) { alert('Isi atau unggah materi pembelajaran terlebih dahulu.'); return; }
+  if (!rawBlueprint) { alert('Isi kisi-kisi/indikator soal terlebih dahulu.'); return; }
 
   const materialLines = cleanSourceLines(rawMaterial);
   const blueprintLines = cleanSourceLines(rawBlueprint);
+  if (!materialLines.length) { alert('Materi tidak memiliki isi pembelajaran setelah metadata dipisahkan.'); return; }
+  if (!blueprintLines.length) { alert('Kisi-kisi tidak berisi indikator yang dapat dibaca.'); return; }
 
-  if (!materialLines.length) {
-    alert('Materi tidak memiliki isi pembelajaran yang dapat digunakan setelah metadata buku dipisahkan.');
-    return;
-  }
-  if (!blueprintLines.length) {
-    alert('Kisi-kisi tidak berisi indikator yang dapat dibaca.');
-    return;
-  }
-
-  let skillObj = state.skills.find(skill =>
-    skill.subject === subject &&
-    String(skill.name || '').toLowerCase().includes(chapter.toLowerCase())
+  let skillObj = state.skills.find(s =>
+    s.subject === subject && String(s.name || '').toLowerCase().includes(chapter.toLowerCase())
   );
   if (!skillObj) {
     const newId = `${subject.slice(0,3).toUpperCase()}-BAB-${Date.now().toString().slice(-5)}`;
     skillObj = { skill_id: newId, subject, domain: chapter, name: `${chapter} (${subject})` };
     state.skills.push(skillObj);
-    localStorage.setItem('bsc_skills_v7', JSON.stringify(state.skills));
+    safeLocalSet('bsc_skills_v8', JSON.stringify(state.skills));
   }
-
   const skillId = skillObj.skill_id || 'GEN-01';
-  const apiKey = (
-    document.getElementById('cfgGeminiKey')?.value ||
-    state.geminiKey ||
-    localStorage.getItem('bsc_gemini_key') ||
-    ''
-  ).trim();
+  const apiKey = (document.getElementById('cfgGeminiKey')?.value || state.geminiKey || '').trim();
 
-  if (button) {
-    button.disabled = true;
-    button.textContent = '⏳ Sedang membuat dan memeriksa soal...';
-  }
+  if (button) { button.disabled = true; button.textContent = '⏳ Sedang membuat dan memeriksa soal...'; }
   if (msgEl) msgEl.textContent = 'Memisahkan materi dan kisi-kisi, lalu memeriksa dukungan setiap indikator...';
 
-  let questions = [];
-  let mode = 'Lokal Cerdas';
-  let detail = '';
+  let questions = []; let mode = 'Lokal Cerdas'; let detail = '';
 
   try {
     if (apiKey) {
       try {
-        if (msgEl) msgEl.textContent = '⏳ Gemini sedang menyusun soal berdasarkan materi dan kisi-kisi...';
-        questions = await generateSoalDenganGeminiAI({
-          apiKey, subject, chapter, materialLines, blueprintLines,
-          targetCount: target, skillId
-        });
+        if (msgEl) msgEl.textContent = '⏳ Gemini sedang menyusun soal...';
+        questions = await generateSoalDenganGeminiAI({ apiKey, subject, chapter, materialLines, blueprintLines, targetCount: target, skillId });
         mode = 'Gemini AI';
         detail = questions._model ? `Model: ${questions._model}.` : '';
         state.geminiKey = apiKey;
       } catch (error) {
-        console.warn('Gemini gagal / hasil tidak lolos validasi; mencoba fallback lokal terbatas:', error);
+        console.warn('Gemini gagal / tidak lolos validasi:', error);
         detail = 'Gemini: ' + formatGeminiError(error);
         questions = [];
       }
@@ -1849,86 +1805,273 @@ async function generateUnifiedQuestions() {
     }
 
     if (!questions.length) {
-      questions = buildLocalQuestions({
-        materialLines, blueprintLines, subject, chapter,
-        targetCount: target, skillId
-      });
+      questions = buildLocalQuestions({ materialLines, blueprintLines, subject, chapter, targetCount: target, skillId });
       mode = apiKey ? 'Fallback lokal terbatas' : 'Lokal terbatas';
     }
 
-    if (!questions.length) {
-      throw new Error(
-        'Tidak ada soal yang memenuhi standar. Mode lokal hanya mendukung pasangan istilah-definisi yang jelas dan cocok dengan kisi-kisi. Lengkapi materi/kisi-kisi atau periksa koneksi Gemini.'
-      );
-    }
+    if (!questions.length) throw new Error('Tidak ada soal yang memenuhi standar. Lengkapi materi/kisi-kisi atau periksa Gemini.');
 
-    const existing = new Set(state.questions.map(question =>
-      normalizeEvidenceText(question.prompt)
-    ));
-    questions = questions.filter(question => {
-      const signature = normalizeEvidenceText(question.prompt);
-      if (!signature || existing.has(signature)) return false;
-      existing.add(signature);
+    const existing = new Set(state.questions.map(q => normalizeText(q.prompt)));
+    questions = questions.filter(q => {
+      const sig = normalizeText(q.prompt);
+      if (!sig || existing.has(sig)) return false;
+      existing.add(sig);
       return true;
     });
-
-    if (!questions.length) {
-      throw new Error('Semua soal yang lolos validasi sudah ada di Bank Soal. Tidak ada soal duplikat yang ditambahkan.');
-    }
+    if (!questions.length) throw new Error('Semua soal lolos validasi sudah ada di Bank Soal.');
 
     state.questions = [...questions, ...state.questions];
-    try {
-      localStorage.setItem('bsc_questions_v7', JSON.stringify(state.questions));
-    } catch (storageError) {
+    if (!safeLocalSet('bsc_questions_v8', JSON.stringify(state.questions))) {
       detail += ' Penyimpanan browser penuh; soal hanya tersimpan selama halaman terbuka.';
     }
 
     refreshAllUI();
-    if (msgEl) {
-      msgEl.textContent =
-        `Berhasil: ${questions.length} soal lolos validasi dari target ${target}. Mode: ${mode}. ${detail}`;
-    }
+    if (msgEl) msgEl.textContent = `Berhasil: ${questions.length} soal lolos validasi dari target ${target}. Mode: ${mode}. ${detail}`;
   } catch (error) {
     console.error(error);
     if (msgEl) msgEl.textContent = 'Tidak ada soal yang ditambahkan. ' + error.message + (detail ? ' ' + detail : '');
   } finally {
-    if (button) {
-      button.disabled = false;
-      button.textContent = '✨ Buat Soal (Gemini AI / Lokal Cerdas)';
-    }
+    if (button) { button.disabled = false; button.textContent = '✨ Buat Soal (Gemini AI / Lokal Cerdas)'; }
   }
 }
 
-function renderPrintableSheet() {
-  const sub = document.getElementById('printSubject').value;
-  const cnt = Math.max(1, Math.min(40, parseInt(document.getElementById('printCount').value, 10) || 10));
+/* =========================================================================
+   BAGIAN 18 — KUIS (PERBAIKAN UTAMA)
+   ========================================================================= */
+function setQuickCount(n) {
+  const el = document.getElementById('quizCountInput');
+  if (el) el.value = n;
+}
 
-  const printableList = state.questions.filter(question => {
+function filterSkillDropdown() {
+  const subEl = document.getElementById('quizSubjectSelect');
+  const skillEl = document.getElementById('quizSkillSelect');
+  if (!subEl || !skillEl) return;
+  const sub = subEl.value || 'ALL';
+  const filtered = sub === 'ALL' ? state.skills : state.skills.filter(s => s.subject === sub);
+  skillEl.innerHTML =
+    `<option value="ALL">Semua Topik (${filtered.length} Keterampilan)</option>` +
+    filtered.map(s => `<option value="${escapeHtml(s.skill_id)}">${escapeHtml(s.skill_id)} — ${escapeHtml(s.name)}</option>`).join('');
+}
+
+function startQuizWithSkill(skillId) {
+  switchView('quiz');
+  const subEl = document.getElementById('quizSubjectSelect');
+  if (subEl) subEl.value = 'ALL';
+  filterSkillDropdown();
+  const skEl = document.getElementById('quizSkillSelect');
+  if (skEl) skEl.value = skillId;
+  startQuizSession();
+}
+
+function startQuizSession() {
+  const sub = document.getElementById('quizSubjectSelect').value;
+  const skill = document.getElementById('quizSkillSelect').value;
+  const diff = document.getElementById('quizDiffSelect').value;
+  const count = Math.max(1, Math.min(100, parseInt(document.getElementById('quizCountInput').value) || 10));
+  const pool = state.questions.filter(q =>
+    !isAmbiguousQuestion(q) &&
+    (sub === 'ALL' || q.subject === sub) &&
+    (skill === 'ALL' || q.skill_id === skill) &&
+    (diff === 'ALL' || q.difficulty === diff)
+  );
+  if (!pool.length) return alert('Belum ada soal bersih untuk filter tersebut.');
+
+  // Pilih siswa aktif dari dropdown
+  const studentSel = document.getElementById('quizStudentSelect');
+  if (studentSel && studentSel.value) state.activeStudent = studentSel.value;
+
+  quizSession = {
+    items: shuffle(pool).slice(0, count),
+    index: 0, correct: 0, answered: false,
+    startTime: Date.now(), currentOptions: [], lastWasCorrect: null
+  };
+
+  document.getElementById('quizSetupCard').classList.add('hidden');
+  document.getElementById('quizSummaryCard').classList.add('hidden');
+  document.getElementById('quizStageCard').classList.remove('hidden');
+  renderCurrentQuestion();
+}
+
+function renderCurrentQuestion() {
+  const q = quizSession.items[quizSession.index];
+  if (!q) return;
+
+  quizSession.answered = false;
+  quizSession.lastWasCorrect = null;
+  quizSession.currentOptions = [];
+
+  document.getElementById('qProgressLabel').textContent = `Soal ${quizSession.index + 1} dari ${quizSession.items.length}`;
+  document.getElementById('qSkillBadge').textContent = `${q.subject} • ${q.skill_id} (${q.difficulty || 'Sedang'})`;
+  document.getElementById('qProgressBar').style.width = `${((quizSession.index + 1) / quizSession.items.length) * 100}%`;
+  document.getElementById('qPromptText').textContent = q.prompt;
+  document.getElementById('qFeedbackBox').classList.add('hidden');
+
+  const audioBox = document.getElementById('qAudioBox');
+  if (q.audio) {
+    audioBox.classList.remove('hidden');
+    document.getElementById('qPronounceHint').textContent = `Pelafalan: "${q.audio}"`;
+  } else {
+    audioBox.classList.add('hidden');
+  }
+
+  const visBox = document.getElementById('qVisualContainer');
+  if (q.visualImg) {
+    visBox.innerHTML = `<img src="${escapeHtml(q.visualImg)}" alt="Ilustrasi Soal" />`;
+    visBox.classList.remove('hidden');
+  } else if (q.visualSvg) {
+    visBox.innerHTML = q.visualSvg;
+    visBox.classList.remove('hidden');
+  } else {
+    visBox.innerHTML = '';
+    visBox.classList.add('hidden');
+  }
+
+  const area = document.getElementById('qAnswerArea');
+  if (q.q_type === 'NUM') {
+    area.innerHTML = `<div style="display:flex;gap:10px;max-width:360px;"><input type="text" id="numInput" placeholder="Ketik jawaban angka..." onkeydown="if(event.key==='Enter') submitNumAnswer()" /><button class="btn btn-primary" onclick="submitNumAnswer()">Cek Jawaban</button></div>`;
+    setTimeout(() => document.getElementById('numInput')?.focus(), 60);
+  } else {
+    // PENTING: simpan urutan opsi yang diacak ke quizSession.currentOptions
+    const baseOpts = q.q_type === 'TF' ? ['Benar','Salah'] : (q.options || []);
+    const opts = q.q_type === 'TF' ? baseOpts : shuffle(baseOpts);
+    quizSession.currentOptions = opts;
+    area.innerHTML = `<div class="options-list">${opts.map((opt, idx) => `
+      <button class="opt-btn" onclick="submitChoiceAnswerByIndex(this, ${idx})">
+        <span style="width:28px;height:28px;border-radius:8px;background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">${String.fromCharCode(65 + idx)}</span>
+        <span>${escapeHtml(opt)}</span>
+      </button>`).join('')}</div>`;
+  }
+}
+
+function submitNumAnswer() {
+  const val = (document.getElementById('numInput')?.value || '').trim();
+  if (!quizSession.answered && val) evaluateAnswer(val);
+}
+
+function submitChoiceAnswerByIndex(btn, optionIndex) {
+  if (quizSession.answered) return;
+  const q = quizSession.items[quizSession.index];
+  const chosen = quizSession.currentOptions[optionIndex];
+  if (chosen === undefined) return;
+
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.disabled = true;
+    const txt = b.querySelector('span:last-child')?.textContent?.trim() || '';
+    if (normalizeText(txt) === normalizeText(q.answer)) b.classList.add('correct');
+  });
+  if (normalizeText(chosen) !== normalizeText(q.answer)) btn.classList.add('wrong');
+  evaluateAnswer(chosen);
+}
+
+function evaluateAnswer(userAns) {
+  quizSession.answered = true;
+  const q = quizSession.items[quizSession.index];
+  const isOk = normalizeText(userAns) === normalizeText(q.answer);
+  quizSession.lastWasCorrect = isOk;
+  if (isOk) quizSession.correct++;
+
+  const fb = document.getElementById('qFeedbackBox');
+  fb.className = 'feedback-panel ' + (isOk ? 'ok' : 'err');
+  document.getElementById('fbTitle').textContent = isOk ? '🎉 Hebat! Jawaban Kamu Benar!' : `💡 Belum Tepat — Jawaban yang benar: "${q.answer}"`;
+  document.getElementById('fbExplain').textContent = 'Penjelasan: ' + (q.explain || '');
+  fb.classList.remove('hidden');
+}
+
+function retryCurrentQuestion() {
+  // Perbaikan: gunakan lastWasCorrect, bukan cek class 'ok'
+  if (quizSession.lastWasCorrect === true && quizSession.correct > 0) {
+    quizSession.correct--;
+  }
+  renderCurrentQuestion();
+}
+
+async function nextQuestion() {
+  if (quizSession.index + 1 < quizSession.items.length) {
+    quizSession.index++;
+    renderCurrentQuestion();
+  } else {
+    await finishQuizSession();
+  }
+}
+
+async function finishQuizSession() {
+  const total = quizSession.items.length;
+  const pct = total ? Math.round((quizSession.correct / total) * 100) : 0;
+  const dur = Math.max(1, Math.round((Date.now() - quizSession.startTime) / 1000));
+  const student = state.activeStudent || 'Banafsha';
+  const sub = document.getElementById('quizSubjectSelect').value;
+  const rec = {
+    date: new Date().toISOString().slice(0, 10), student,
+    topic: sub === 'ALL' ? 'Campuran Kelas 2 SD' : sub,
+    correct: `${quizSession.correct}/${total}`, score: pct
+  };
+  state.history.unshift(rec);
+  safeLocalSet('bsc_history_v8', JSON.stringify(state.history));
+
+  if (state.supaOnline) {
+    const payload = {
+      student_name: student, subject: sub, total_questions: total,
+      correct_count: quizSession.correct, score_pct: pct, duration_sec: dur
+    };
+    try {
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('quiz_attempts').insert(payload);
+        if (error) throw error;
+      } else {
+        await supaFetch('quiz_attempts', { method: 'POST', body: JSON.stringify(payload) });
+      }
+    } catch (e) { console.warn('Gagal kirim attempt:', e); }
+  }
+
+  document.getElementById('quizStageCard').classList.add('hidden');
+  document.getElementById('quizSummaryCard').classList.remove('hidden');
+  document.getElementById('sumScore').textContent = pct + '%';
+  document.getElementById('sumCorrect').textContent = `${quizSession.correct}/${total}`;
+  document.getElementById('sumTime').textContent = dur + ' dtk';
+  document.getElementById('sumSubtitle').textContent = `Siswa: ${student} • Mata Pelajaran: ${rec.topic}`;
+  refreshAllUI();
+}
+
+function abortQuiz() { resetQuizUI(); }
+function resetQuizUI() {
+  document.getElementById('quizStageCard').classList.add('hidden');
+  document.getElementById('quizSummaryCard').classList.add('hidden');
+  document.getElementById('quizSetupCard').classList.remove('hidden');
+}
+
+/* =========================================================================
+   BAGIAN 19 — PRINT SHEET
+   ========================================================================= */
+function getPrintableQuestions(sub) {
+  return state.questions.filter(question => {
     if (!question || typeof question !== 'object') return false;
     if (isAmbiguousQuestion(question)) return false;
     if (question.audio || question.modality === 'audio_interactive') return false;
     if (question.is_print_ready === false) return false;
     if (/dengarkan pelafalan suara|dengarkan pengucapan|putar suara|audio/i.test(question.prompt || '')) return false;
     if (sub !== 'ALL' && question.subject !== sub) return false;
-
-    // Soal baru dari AI/lokal wajib memiliki bukti dan indikator yang lolos validasi.
     if (question.source === 'Gemini AI' || question.source === 'Lokal Cerdas') {
       if (question.quality_status !== 'passed') return false;
       if (!String(question.source_evidence || '').trim()) return false;
       if (!String(question.blueprint_indicator || '').trim()) return false;
     }
-
     const options = Array.isArray(question.options) ? question.options : [];
     if (question.q_type === 'MCQ' || question.question_type === 'multiple_choice') {
       if (options.length < 3) return false;
-      if (!options.some(option => normalizeEvidenceText(option) === normalizeEvidenceText(question.answer))) return false;
+      if (!options.some(o => normalizeText(o) === normalizeText(question.answer))) return false;
     }
     if (question.q_type === 'TF' || question.question_type === 'true_false') {
-      if (!['benar', 'salah'].includes(String(question.answer || '').toLowerCase())) return false;
+      if (!['benar','salah'].includes(String(question.answer || '').toLowerCase())) return false;
     }
     return true;
   });
+}
 
+function renderPrintableSheet() {
+  const sub = document.getElementById('printSubject').value;
+  const cnt = Math.max(1, Math.min(40, parseInt(document.getElementById('printCount').value, 10) || 10));
+  const printableList = getPrintableQuestions(sub);
   const pool = shuffle(printableList).slice(0, cnt);
   const list = document.getElementById('printQuestionsList');
 
@@ -1941,83 +2084,115 @@ function renderPrintableSheet() {
     <div style="margin-bottom:16px;page-break-inside:avoid;">
       <strong>${index + 1}. ${escapeHtml(question.prompt)}</strong>
       ${question.visualImg ? `<div style="margin:8px 0;"><img src="${escapeHtml(question.visualImg)}" style="max-height:130px;border-radius:6px;" /></div>` : ''}
+      ${question.visualSvg ? `<div style="margin:8px 0;">${question.visualSvg}</div>` : ''}
       ${question.options?.length
-        ? `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:6px;padding-left:16px;">${question.options.map((option, optionIndex) => `<div>${String.fromCharCode(65 + optionIndex)}. ${escapeHtml(option)}</div>`).join('')}</div>`
+        ? `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:6px;padding-left:16px;">${question.options.map((o, i) => `<div>${String.fromCharCode(65 + i)}. ${escapeHtml(o)}</div>`).join('')}</div>`
         : `<div style="margin-top:6px;padding-left:16px;">Jawaban: _________________</div>`
       }
     </div>
   `).join('');
 }
 
+/* =========================================================================
+   BAGIAN 20 — RENDER TABEL
+   ========================================================================= */
 function renderSkillsTable() {
-  document.getElementById('skillsTableBody').innerHTML = state.skills.map((s, index) => `<tr><td><span class="badge b-blue">${escapeHtml(s.skill_id)}</span></td><td>${escapeHtml(s.subject)}</td><td>${escapeHtml(s.domain)}</td><td><strong>${escapeHtml(s.name)}</strong></td><td><button class="btn btn-primary btn-sm" onclick="startQuizWithSkillByIndex(${index})">Latih Topik</button></td></tr>`).join('');
+  const tbody = document.getElementById('skillsTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = state.skills.map((s, index) => `
+    <tr>
+      <td><span class="badge b-blue">${escapeHtml(s.skill_id)}</span></td>
+      <td>${escapeHtml(s.subject)}</td>
+      <td>${escapeHtml(s.domain)}</td>
+      <td><strong>${escapeHtml(s.name)}</strong></td>
+      <td><button class="btn btn-primary btn-sm" onclick="startQuizWithSkillByIndex(${index})">Latih Topik</button></td>
+    </tr>`).join('');
 }
+
 function startQuizWithSkillByIndex(index) {
   const skill = state.skills[index];
   if (skill?.skill_id) startQuizWithSkill(skill.skill_id);
 }
 
 function renderBankTable() {
-  const sub = document.getElementById('bankFilterSub').value;
+  const subEl = document.getElementById('bankFilterSub');
+  const tbody = document.getElementById('bankTableBody');
+  if (!tbody) return;
+  const sub = subEl ? subEl.value : 'ALL';
   const filtered = state.questions.filter(q => sub === 'ALL' || q.subject === sub);
-  document.getElementById('bankTableBody').innerHTML = filtered.slice(0, 100).map(q => {
+  tbody.innerHTML = filtered.slice(0, 100).map(q => {
     const hasVis = Boolean(q.visualImg || q.visualSvg);
     const hasAud = Boolean(q.audio);
     const modeLabel = hasVis && hasAud ? '🖼️ Gambar + 🔊 Suara' : (hasVis ? '🖼️ Gambar' : (hasAud ? '🔊 Suara' : '📝 Teks'));
-    return `<tr><td><small>${escapeHtml(q.id)}</small></td><td><span class="badge b-blue">${escapeHtml(q.skill_id)}</span></td><td>${modeLabel}</td><td>${escapeHtml(q.prompt)}</td><td><strong>${escapeHtml(q.answer)}</strong></td></tr>`;
+    return `<tr>
+      <td><small>${escapeHtml(q.id)}</small></td>
+      <td><span class="badge b-blue">${escapeHtml(q.skill_id)}</span></td>
+      <td>${modeLabel}</td>
+      <td>${escapeHtml(q.prompt)}</td>
+      <td><strong>${escapeHtml(q.answer)}</strong></td>
+    </tr>`;
   }).join('');
 }
 
 function renderHistory() {
-  document.getElementById('historyTableBody').innerHTML = state.history.map(h => `<tr><td>${h.date}</td><td><strong>${h.student}</strong></td><td>${h.topic}</td><td>${h.correct}</td><td><strong>${h.score}%</strong></td><td><span class="badge ${h.score >= 80 ? 'b-green' : 'b-amber'}">${h.score >= 80 ? 'Tuntas' : 'Latihan'}</span></td></tr>`).join('');
+  const tbody = document.getElementById('historyTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = state.history.map(h => `
+    <tr>
+      <td>${escapeHtml(h.date)}</td>
+      <td><strong>${escapeHtml(h.student)}</strong></td>
+      <td>${escapeHtml(h.topic)}</td>
+      <td>${escapeHtml(h.correct)}</td>
+      <td><strong>${h.score}%</strong></td>
+      <td><span class="badge ${h.score >= 80 ? 'b-green' : 'b-amber'}">${h.score >= 80 ? 'Tuntas' : 'Latihan'}</span></td>
+    </tr>`).join('');
 }
 
 function renderStudents() {
-  document.getElementById('studentsList').innerHTML = state.students.map((student, index) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;"><strong>👧 ${escapeHtml(student)}</strong><button class="btn btn-outline btn-sm" onclick="activateStudent(${index})">Jadikan Aktif</button></div>`).join('');
-}
-function activateStudent(index) {
-  const student = state.students[index];
-  if (typeof student !== 'string') return;
-  state.activeStudent = student;
-  refreshAllUI();
+  const el = document.getElementById('studentsList');
+  if (!el) return;
+  el.innerHTML = state.students.map((student, index) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
+      <strong>👧 ${escapeHtml(student)} ${student === state.activeStudent ? '<span class="badge b-green" style="margin-left:6px;">Aktif</span>' : ''}</strong>
+      <button class="btn btn-outline btn-sm" onclick="activateStudent(${index})">Jadikan Aktif</button>
+    </div>`).join('');
 }
 
-function addStudent() {
-  const name = document.getElementById('newStudentName').value.trim();
-  if (!name) return;
-  state.students.push(name);
-  localStorage.setItem('bsc_students_v7', JSON.stringify(state.students));
-  document.getElementById('newStudentName').value = '';
-  refreshAllUI();
-}
-</script>
-<script>
-  // Validator cetak terpusat. Tidak membuat soal dari baris materi secara otomatis.
-  window.BanafshaEngine = {
-    isPlaceholderOrAmbiguous(question) {
-      if (!question || typeof question !== 'object') return true;
-      const prompt = String(question.prompt || '').trim();
-      const options = Array.isArray(question.options) ? question.options : [];
-      const answer = String(question.answer || question.answer_key || '').trim();
-      if (prompt.length < 10 || !answer) return true;
-      if (/\[(?:diagram|placeholder|materi bab baru)\]/i.test(prompt)) return true;
-      if (/pilihan lain|arti [a-d]\b|jawaban alternatif|lorem ipsum/i.test(prompt)) return true;
-      if (options.some(option => !String(option || '').trim())) return true;
-      if ((question.q_type === 'MCQ' || question.question_type === 'multiple_choice') &&
-          (!options.some(option => normalizeEvidenceText(option) === normalizeEvidenceText(answer)))) return true;
-      return false;
-    },
-    getPrintableQuestions(questions) {
-      return (Array.isArray(questions) ? questions : []).filter(question => {
-        if (this.isPlaceholderOrAmbiguous(question)) return false;
-        if (question.audio || question.modality === 'audio_interactive') return false;
-        if (question.is_print_ready === false) return false;
-        if (['Gemini AI', 'Lokal Cerdas'].includes(question.source) &&
-            (question.quality_status !== 'passed' || !question.source_evidence || !question.blueprint_indicator)) return false;
-        return true;
-      });
-    }
-  };
+/* =========================================================================
+   BAGIAN 21 — EXPORT GLOBAL (untuk onclick HTML)
+   ========================================================================= */
+window.switchView = switchView;
+window.applyTheme = applyTheme;
+window.cleanAmbiguousQuestions = cleanAmbiguousQuestions;
+window.resetLocalBank = resetLocalBank;
+window.addCustomSubject = addCustomSubject;
+window.addStudent = addStudent;
+window.activateStudent = activateStudent;
+window.handleMultiFilesUpload = handleMultiFilesUpload;
+window.processQueuedPhotosOCR = processQueuedPhotosOCR;
+window.downloadMaterialTxt = downloadMaterialTxt;
+window.downloadQuestionsCsv = downloadQuestionsCsv;
+window.saveSupabaseConfig = saveSupabaseConfig;
+window.testGeminiConnection = testGeminiConnection;
+window.toggleGeminiKeyVisibility = toggleGeminiKeyVisibility;
+window.clearGeminiKey = clearGeminiKey;
+window.syncAllToSupabase = syncAllToSupabase;
+window.generateUnifiedQuestions = generateUnifiedQuestions;
+window.setQuickCount = setQuickCount;
+window.filterSkillDropdown = filterSkillDropdown;
+window.startQuizWithSkill = startQuizWithSkill;
+window.startQuizWithSkillByIndex = startQuizWithSkillByIndex;
+window.startQuizSession = startQuizSession;
+window.submitNumAnswer = submitNumAnswer;
+window.submitChoiceAnswerByIndex = submitChoiceAnswerByIndex;
+window.retryCurrentQuestion = retryCurrentQuestion;
+window.nextQuestion = nextQuestion;
+window.abortQuiz = abortQuiz;
+window.resetQuizUI = resetQuizUI;
+window.speakCurrentAudio = speakCurrentAudio;
+window.renderPrintableSheet = renderPrintableSheet;
+window.renderHistory = renderHistory;
+window.renderBankTable = renderBankTable;
 </script>
 </body>
 </html>
