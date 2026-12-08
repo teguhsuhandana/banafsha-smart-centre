@@ -257,10 +257,14 @@
             this.statusMessage = `AI sedang menyusun ${this.generateCount} soal unik dari materi...`;
             const prompt = `Buatkan ${this.generateCount} soal pilihan ganda yang bervariasi dan menantang berdasarkan materi berikut. Pastikan soal tidak mengulang pertanyaan yang sama persis.\nMateri:\n${this.newContent}\n\nKeluarkan HANYA array JSON valid tanpa teks tambahan atau markdown, dengan struktur persis seperti ini:\n[{"question_text":"pertanyaan","option_a":"opsi A","option_b":"opsi B","option_c":"opsi C","option_d":"opsi D","correct_answer":"A","explanation":"penjelasan singkat"}]`;
 
-            const endpoint = 'https://generativelanguage.' + 'googleapis.com' + '/v1beta/models/' + 'gemini-2.5-flash:generateContent?key=' + GEMINI_API_KEY;
-            const response = await fetch(endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+            const endpoint = 'https://generativelanguage.' + 'googleapis.com' + '/v1beta/models/' + 'gemini-2.5-flash:generateContent';
+const response = await fetch(endpoint, {
+  method: 'POST',
+  headers: { 
+    'Content-Type': 'application/json',
+    'x-goog-api-key': GEMINI_API_KEY
+  },
+
               body: JSON.stringify({
                 contents: [{ parts: [{ text: prompt }] }],
                 generationConfig: { responseMimeType: "application/json" }
